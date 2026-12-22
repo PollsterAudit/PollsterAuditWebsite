@@ -9,7 +9,7 @@ const dimColors = ["#36A2EB66", "#FF638466", "#FF9F4066", "#4BC0C066", "#9966FF6
 const defaultSampleSize = 1500;
 const defaultMarginOfError = 2.5;
 
-const parameters = getParameters();
+let parameters = getParameters();
 
 let lastApiLoad = 0;
 let apiIndex = null;
@@ -23,6 +23,7 @@ let isBlockingGlobalEvents = false;
 let generalChart = null;
 let disablePadding = false;
 let hasSetFirmParameter = false;
+let isRestoringUrl = false;
 
 let dateRange = {
     start: new Date(),
@@ -372,10 +373,11 @@ function updateGeneralChartData(selectedFirm = null) {
 
     if (!hasSetFirmParameter) {
         hasSetFirmParameter = true;
-        if ("firm" in parameters) {
-            firmSelector.value = decodeURIComponent(parameters["firm"]);
-            selectedFirm = firmSelector.value;
+        firmSelector.value = "firm" in parameters ? decodeURIComponent(parameters["firm"]) : "";
+        if (firmSelector.selectedIndex === -1) { // Firm doesn't exist
+            firmSelector.value = "";
         }
+        selectedFirm = firmSelector.value;
     }
 
     if (selectedFirm && firmSelector.value !== selectedFirm) { // Selected firm isn't part of this date range
@@ -779,9 +781,7 @@ function setRange(start, end, updateData=true, label=null) {
             "endDate",
             newEnd
         );
-        if (window.location.href !== newUrl) {
-            window.history.pushState({ startDate: newStart, endDate: newEnd }, '', newUrl);
-        }
+        updateHistory({ startDate: newStart, endDate: newEnd }, newUrl);
     }
 }
 
@@ -1037,6 +1037,17 @@ function updateUrlParameter(url, param, paramVal) {
     return baseURL + "?" + newAdditionalUrl + temp + "" + param + "=" + paramVal;
 }
 
+function updateHistory(state, newUrl) {
+    if (window.location.href === newUrl) {
+        return;
+    }
+    if (isRestoringUrl) { // Already has a history entry
+        window.history.replaceState(state, '', newUrl);
+    } else {
+        window.history.pushState(state, '', newUrl);
+    }
+}
+
 function getParameters() {
     let paramString = window.location.search.substring(1);
     let params_arr = paramString.split('&');
@@ -1050,30 +1061,45 @@ function getParameters() {
 //endregion
 
 //region startup
+// Sets the date range & firm based on the url
+function applyUrlParameters() {
+    isRestoringUrl = true;
+    parameters = getParameters();
+    hasSetFirmParameter = false;
+    disablePadding = false;
+    if ("startDate" in parameters || "endDate" in parameters) {
+        let start = null;
+        if ("startDate" in parameters) {
+            start = new Date(parameters["startDate"]);
+        }
+        setRange(
+            start,
+            "endDate" in parameters ? new Date(parameters["endDate"]) :
+                (endDate == null ? new Date() : endDate),
+            true
+        );
+    } else {
+        const range = setRangeToLastPeriod();
+        setRange(
+            range == null ? startDate : new Date(range[0]),
+            range == null ? endDate : new Date(range[1]),
+            true
+        );
+    }
+    isRestoringUrl = false;
+}
+
 if (document.getElementById("dateRangeButton") != null) {
     loadApi(() => {
-        if ("startDate" in parameters || "endDate" in parameters) {
-            let start = null;
-            if ("startDate" in parameters) {
-                start = new Date(parameters["startDate"]);
-            }
-            setRange(
-                start,
-                "endDate" in parameters ? new Date(parameters["endDate"]) :
-                    (endDate == null ? new Date() : endDate),
-                true
-            );
-        } else {
-            const range = setRangeToLastPeriod();
-            setRange(
-                range == null ? startDate : new Date(range[0]),
-                range == null ? endDate : new Date(range[1]),
-                true
-            );
-            disablePadding = false;
-        }
-
+        applyUrlParameters();
         drawCharts();
+    });
+
+    // Back & forward buttons
+    window.addEventListener('popstate', () => {
+        if (apiIndex != null) {
+            applyUrlParameters();
+        }
     });
 }
 
@@ -1108,9 +1134,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 "firm",
                 firm
             );
-            if (window.location.href !== newUrl) {
-                window.history.pushState({ firm: firm }, '', newUrl);
-            }
+            updateHistory({ firm: firm }, newUrl);
         }, false);
     }
 });
