@@ -159,6 +159,17 @@ function getParties(data) {
     return keys.filter(key => data.some(d => hasValue(d[key])));
 }
 
+/**
+ * Checks if a party didn't exist when the poll was done. <br>
+ * Only results of 0% should be ignored using this, since some results from outside those dates are real.
+ * E.x. Polls for the Reform party from before 2000 are under the Canadian Alliance (CA).
+ */
+function isOutsidePartyLifetime(key, date) {
+    const party = apiParties.find(party => party["abbreviations"].includes(key));
+    return (party?.["founded"] != null && date < Date.parse(party["founded"])) ||
+        (party?.["dissolved"] != null && date > Date.parse(party["dissolved"]));
+}
+
 function getPartyLabel(key) {
     return key === othersKey ? lang_chart_others : key;
 }
@@ -345,7 +356,8 @@ function generateDataset() {
                 };
                 for (const heading of headings) {
                     if (!defaultHeadings.includes(heading)) {
-                        dataLine[heading] = d[headings.indexOf(heading)];
+                        const value = d[headings.indexOf(heading)];
+                        dataLine[heading] = value === 0 && isOutsidePartyLifetime(heading, date) ? null : value;
                     }
                 }
                 if (startDate == null || dataLine.date < startDate.getTime()) {
