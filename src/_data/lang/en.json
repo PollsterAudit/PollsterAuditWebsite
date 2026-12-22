@@ -268,6 +268,7 @@
     "party": "Party",
     "sections": {
       "map": "The pollster map",
+      "parties": "Every firm, every party",
       "houseEffects": "House effects",
       "houseEffectsText": "How much higher or lower each firm shows a party, compared with the other firms polling at the same time. Orange is higher, teal is lower. Only differences that are larger than their margin are coloured, the rest could easily be random.",
       "drift": "Changes over time",
@@ -320,7 +321,10 @@
       "mapBothHigher": "Shows both higher",
       "mapBothLower": "Shows both lower",
       "mapAxis": "{party}, compared with other firms (points)",
-      "totalPolls": "{count} polls published"
+      "totalPolls": "{count} polls published",
+      "partiesText": "Every bubble is a firm again, this time for each party. The higher it is, the more support the firm shows for that party compared with the others. The dotted line follows {firm}. If it stays in the middle, the firm agrees with the others. Hollow bubbles could easily be random.",
+      "regionHigher": "Shown higher than by the other firms",
+      "regionLower": "Shown lower than by the other firms"
     },
     "selectHint": "Select a firm to highlight it in every graph."
   },

@@ -212,6 +212,96 @@ function drawMapChart(firms, parties, leadingParties, selectedFirm) {
     });
 }
 
+// Shows every firm for every party, with a line that follows the selected firm
+function drawPartiesChart(firms, parties, selectedFirm) {
+    const ink = getInk();
+    const { above, below } = getChartColors();
+    const values = firms.flatMap(firm => parties.map(party => firm.houseEffects[party].value)).filter(hasValue);
+    const limit = Math.ceil(Math.max(...values.map(Math.abs), 2) + 0.5);
+
+    // Bubbles that would overlap are moved to the side
+    const offsets = [0, 0.13, -0.13, 0.26, -0.26, 0.39, -0.39];
+    const points = parties.flatMap((party, column) => {
+        const selectedY = firms.find(firm => firm.name === selectedFirm).houseEffects[party].value;
+        const placed = selectedY === null ? [] : [{ offset: 0, y: selectedY }];
+        return firms.filter(firm => firm.houseEffects[party].value !== null).map(firm => {
+            const y = firm.houseEffects[party].value;
+            // The selected firm is always in the middle, so that its line is easier to follow
+            const isFree = offset => !placed.some(other => Math.abs(other.offset - offset) < 0.1 && Math.abs(other.y - y) < limit / 14);
+            const offset = firm.name === selectedFirm ? 0 : offsets.find(isFree) ?? 0;
+            placed.push({ offset, y });
+            return { x: column + offset, y, r: getBubbleSize(firm, firms, 13), firm, party };
+        });
+    });
+    const isSelected = point => point.firm.name === selectedFirm;
+    const isFilled = point => isSignificant(point.firm.houseEffects[point.party]);
+
+    const labels = parties.flatMap(party => {
+        const sorted = points.map((point, index) => ({ ...point, index }))
+            .filter(point => point.party === party && isFilled(point)).sort((a, b) => b.y - a.y);
+        const highest = sorted[0], lowest = sorted[sorted.length - 1];
+        return [...new Set([highest?.y > 0 ? highest : null, lowest?.y < 0 ? lowest : null])].filter(point => point !== null);
+    }).map(point => ({ index: point.index, text: point.firm.name }));
+
+    drawChart("partiesChart", {
+        type: "bubble",
+        data: {
+            datasets: [{
+                data: points,
+                clip: false,
+                backgroundColor: points.map(point => isFilled(point) ? getPartyColor(point.party) + (isSelected(point) ? "" : "99") : ink.surface),
+                borderColor: points.map(point => isSelected(point) ? ink.text : getPartyColor(point.party)),
+                borderWidth: points.map(point => isSelected(point) ? 3 : isFilled(point) ? 0 : 1.5),
+                hoverRadius: 2
+            }, {
+                type: "line",
+                data: points.filter(isSelected).map(({ x, y }) => ({ x, y })),
+                borderColor: ink.text,
+                borderWidth: 2,
+                borderDash: [2, 4],
+                pointRadius: 0,
+                pointHitRadius: 0,
+                order: 1 // Behind the bubbles
+            }],
+            regions: [
+                { x: [-0.5, parties.length - 0.5], y: [similarRange, limit], color: `rgba(${above}, 0.16)`, text: deepDiveText.regionHigher },
+                { x: [-0.5, parties.length - 0.5], y: [-similarRange, similarRange], color: ink.region },
+                { x: [-0.5, parties.length - 0.5], y: [-limit, -similarRange], color: `rgba(${below}, 0.16)`, alignY: "bottom", text: deepDiveText.regionLower }
+            ],
+            labels
+        },
+        options: {
+            ...selectOnClick,
+            scales: {
+                x: {
+                    type: "linear",
+                    min: -0.5,
+                    max: parties.length - 0.5,
+                    afterBuildTicks: axis => { axis.ticks = parties.map((party, value) => ({ value })); },
+                    ticks: { color: ink.text, font: { size: 14, weight: "bold" }, callback: value => getPartyLabel(parties[value]) },
+                    grid: { display: false }
+                },
+                y: { ...getDifferenceScale(ink, deepDiveText.pointsDifference), min: -limit, max: limit }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    displayColors: false,
+                    filter: item => item.datasetIndex === 0,
+                    callbacks: {
+                        title: items => items[0]?.raw.firm.name,
+                        label: ({ raw: { firm, party } }) => [
+                            describeHouseEffect(firm, party),
+                            isSignificant(firm.houseEffects[party]) ? deepDiveText.significant : deepDiveText.notSignificant
+                        ]
+                    }
+                }
+            }
+        },
+        plugins: [annotationsPlugin]
+    });
+}
+
 function drawHouseEffectTable(firms, parties, leadingParties, selectedFirm) {
     const colors = getChartColors();
     const createCell = houseEffect => {
@@ -628,6 +718,7 @@ function drawDeepDive() {
     const loadedData = generateDataset();
     drawSummary(firms.find(firm => firm.name === selectedFirm), parties);
     drawMapChart(firms, parties, leadingParties, selectedFirm);
+    drawPartiesChart(firms, parties, selectedFirm);
     drawHouseEffectTable(firms, parties, leadingParties, selectedFirm);
     drawIntervalChart(
         "partyChart", firms.map(firm => ({ name: firm.name, houseEffect: firm.houseEffects[selectedParty] })),
