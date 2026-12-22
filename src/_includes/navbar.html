@@ -1,5 +1,7 @@
 {% include earlyJs.html %}
-<nav class="navbar navbar-expand-lg px-4 mb-4">
+{% comment %}Everything is longer in French, so it needs a larger screen to fit on a single line{% endcomment %}
+{% if page.language == 'fr' %}{% assign breakpoint = "xxl" %}{% else %}{% assign breakpoint = "xl" %}{% endif %}
+<nav class="navbar navbar-expand-{{ breakpoint }} px-4 mb-4">
     <a class="navbar-brand beta-tag" href="{{ site.url }}/{{ page.language }}/">{% t 'site.title' %}</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
@@ -33,7 +35,7 @@
                 <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
                     {{ page.language | capitalize }}
                 </button>
-                <ul class="dropdown-menu dropdown-menu-language dropdown-menu-md-start dropdown-menu-lg-end" aria-labelledby="dropdownMenuButton" data-bs-display="static">
+                <ul class="dropdown-menu dropdown-menu-language dropdown-menu-md-start dropdown-menu-{{ breakpoint }}-end" aria-labelledby="dropdownMenuButton" data-bs-display="static">
                     <li><a class="dropdown-item" onclick="switchLanguage('en')">English</a></li>
                     <li><a class="dropdown-item" onclick="switchLanguage('fr')">Français</a></li>
                 </ul>
@@ -49,7 +51,7 @@
                         <path d="M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466"/>
                     </svg>
                 </button>
-                <div class="dropdown-menu dropdown-menu-time dropdown-menu-md-start dropdown-menu-lg-end" aria-labelledby="dropdownMenuButton" data-bs-display="static">
+                <div class="dropdown-menu dropdown-menu-time dropdown-menu-md-start dropdown-menu-{{ breakpoint }}-end" aria-labelledby="dropdownMenuButton" data-bs-display="static">
                     <div class="container-fluid">
                         <div class="row">
                             <div class="col text-center ratio ratio-16x9 mx-1">
