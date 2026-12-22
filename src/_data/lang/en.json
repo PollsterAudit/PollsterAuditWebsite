@@ -1,7 +1,6 @@
 {
   "site": {
     "title": "Pollster Audit",
-    "description": "wow a description, fancy",
     "keywords": "opinion polling, canadian polling, canada, auditing, audit, polling audit, pollster, pollster auditing, election audit, polling canada, poll tracker",
     "locale": "en_CA",
     "alternativeLocale": "fr_CA"
@@ -59,15 +58,20 @@
     "preCampaignPeriod": "Pre-Campaign Period",
     "to": "to",
     "since": "Since",
+    "until": "Until",
     "mustBeBefore": "Start date cannot be after end date."
   },
   "404": {
     "slug": "404",
+    "title": "Page not found",
+    "description": "The requested page could not be found.",
     "pageNotFound": "Page not found",
     "pageNotFoundDesc": "The requested page could not be found."
   },
   "homepage": {
     "slug": "home",
+    "title": "Pollster Audit",
+    "description": "Track Canadian federal opinion polls, compare polling firms, and see how each party is trending over time.",
     "holdingPollstersAccountable": "Holding Pollsters Accountable",
     "holdingPollstersAccountableDescription": "Polls influence public perception, media narratives, and even voter turnout — yet not all pollsters are equally reliable. Pollster Audit analyzes the track records of Canadian opinion polling companies to help citizens, journalists, and researchers make informed decisions.",
     "ourGoals": "Our Goals",
@@ -79,10 +83,14 @@
     "goal6": "Advocating for regulations, and promoting safeguards against abuse"
   },
   "bias": {
-    "slug": "bias"
+    "slug": "bias",
+    "title": "Bias Analysis",
+    "description": "Compare Canadian polling firms using their averages, house effects, outliers, and trends for each party."
   },
   "about": {
     "slug": "about",
+    "title": "About",
+    "description": "Why Pollster Audit was created, what it’s trying to accomplish, and how you can support it.",
     "titles": {
       "transparencyMatters": "Transparency Matters",
       "goal": "Goal",
@@ -110,27 +118,39 @@
   },
   "faq": {
     "slug": "faq",
+    "title": "FAQs",
+    "description": "Answers to frequently asked questions about Pollster Audit and Canadian opinion polling.",
     "frequentlyAskedQuestions": "Frequently Asked Questions",
     "comingSoon": "Coming Soon"
   },
   "deep_dive": {
     "slug": "deep-dive",
+    "title": "Deep Dive",
+    "description": "A detailed look at the statistics of a single Canadian polling firm.",
     "futurePlans": "This page will allow you to do a much deeper dive into a single pollster's stats"
   },
   "methodology": {
     "slug": "methodology",
+    "title": "Methodology",
+    "description": "How Pollster Audit collects, weighs, and evaluates Canadian opinion polls.",
     "futurePlans": "This page explains our methodology. How we evaluate and determine corrupt behavior."
   },
   "blog": {
     "slug": "blog",
+    "title": "Blog",
+    "description": "Findings and updates from Pollster Audit on Canadian opinion polling.",
     "futurePlans": "Our blog, where we share our findings and progress towards a better opinion polling system."
   },
   "alerts": {
     "slug": "alerts",
+    "title": "Alerts",
+    "description": "Automated alerts based on statistical anomalies in Canadian opinion polls.",
     "futurePlans": "This page displays all the automated alerts triggered by the statistical data."
   },
   "poll_tracker": {
     "slug": "poll-tracker",
+    "title": "Poll Tracker",
+    "description": "An advanced tracker for Canadian federal opinion polls.",
     "futurePlans": "Canadian opinion polling tracker. A more advanced poll tracker compared to our homepage."
   }
 }

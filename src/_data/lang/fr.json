@@ -1,7 +1,6 @@
 {
   "site": {
     "title": "Audit des Sondages",
-    "description": "wow une description, chic",
     "keywords": "Sondage d'opinion, sondage canadien, Canada, audit, vérification de sondage, sondeur, vérification de sondeur, audit électoral, sondage Canada, outil de suivi des sondages",
     "locale": "fr_CA",
     "alternativeLocale": "en_CA"
@@ -59,15 +58,20 @@
     "preCampaignPeriod": "Période de pré-campagne",
     "to": "à",
     "since": "Depuis",
+    "until": "Jusqu’au",
     "mustBeBefore": "La date de début ne peut pas être après la date de fin."
   },
   "404": {
     "slug": "404",
+    "title": "Page introuvable",
+    "description": "La page demandée est introuvable.",
     "pageNotFound": "Page introuvable",
     "pageNotFoundDesc": "La page demandée est introuvable."
   },
   "homepage": {
     "slug": "accueil",
+    "title": "Audit des Sondages",
+    "description": "Suivez les sondages d’opinion fédéraux canadiens, comparez les firmes de sondage et voyez l’évolution de chaque parti.",
     "holdingPollstersAccountable": "Tenir les sondeurs responsables",
     "holdingPollstersAccountableDescription": "Les sondages influencent la perception du public, les récits médiatiques et même la participation électorale — pourtant, tous les sondeurs ne sont pas également fiables. Pollster Audit analyse les antécédents des firmes de sondage d’opinion canadiennes pour aider les citoyens, les journalistes et les chercheurs à prendre des décisions éclairées.",
     "ourGoals": "Nos objectifs",
@@ -79,10 +83,14 @@
     "goal6": "Préconiser une réglementation et promouvoir des mesures de protection contre les abus"
   },
   "bias": {
-    "slug": "biais"
+    "slug": "biais",
+    "title": "Analyse de Biais",
+    "description": "Comparez les firmes de sondage canadiennes selon leurs moyennes, leurs effets maison, leurs valeurs aberrantes et leurs tendances pour chaque parti."
   },
   "about": {
     "slug": "a-propos",
+    "title": "À propos",
+    "description": "Pourquoi Audit des Sondages a été créé, ce que le projet cherche à accomplir et comment vous pouvez l’appuyer.",
     "titles": {
       "transparencyMatters": "La transparence compte",
       "goal": "L’objectif",
@@ -110,27 +118,39 @@
   },
   "faq": {
     "slug": "faq",
+    "title": "FAQs",
+    "description": "Réponses aux questions fréquentes sur Audit des Sondages et les sondages d’opinion canadiens.",
     "frequentlyAskedQuestions": "Questions fréquemment posées",
     "comingSoon": "À venir"
   },
   "deep_dive": {
     "slug": "plongee-profonde",
+    "title": "Plongée profonde",
+    "description": "Un regard détaillé sur les statistiques d’une seule firme de sondage canadienne.",
     "futurePlans": "Cette page vous permettra de plonger beaucoup plus profondément dans les statistiques d'un seul sondeur."
   },
   "methodology": {
     "slug": "methodologie",
+    "title": "Méthodologie",
+    "description": "Comment Audit des Sondages recueille, pondère et évalue les sondages d’opinion canadiens.",
     "futurePlans": "Cette page explique notre méthodologie. comment nous évaluons et détectons les comportements corrompus."
   },
   "blog": {
     "slug": "blog",
+    "title": "Blog",
+    "description": "Constats et nouvelles d’Audit des Sondages sur les sondages d’opinion canadiens.",
     "futurePlans": "Notre blog, où nous partageons nos conclusions et nos progrès vers un meilleur système de sondage d'opinion."
   },
   "alerts": {
     "slug": "alertes",
+    "title": "Alertes",
+    "description": "Alertes automatisées basées sur des anomalies statistiques dans les sondages d’opinion canadiens.",
     "futurePlans": "Cette page affiche toutes les alertes automatisées déclenchées par les données statistiques."
   },
   "poll_tracker": {
     "slug": "suivi-des-sondages",
+    "title": "Suivi des sondages",
+    "description": "Un outil avancé de suivi des sondages d’opinion fédéraux canadiens.",
     "futurePlans": "Outil de suivi des sondages d'opinion canadiens. Un outil plus avancé que celui de notre page d'accueil."
   }
 }

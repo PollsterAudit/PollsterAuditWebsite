@@ -108,6 +108,7 @@ table th, table td {
 canvas {
     max-width: 100%;
     height: auto;
+    touch-action: pan-y !important; /* Hammer.js disables scrolling on top of the charts */
 }
 
 #generalChart {

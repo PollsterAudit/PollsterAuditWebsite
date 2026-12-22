@@ -1,9 +1,7 @@
 //region global variables
 const defaultHeadings = ["PollingFirm", "Date", "Citation", "MarginOfError", "SampleSize"];
-// TODO: V Should be dynamic based on the data
-const parties = ["CPC", "LPC", "NDP", "BQ", "PPC", "GPC", "Others"];
-const colors = ["#36A2EB", "#FF6384", "#FF9F40", "#4BC0C0", "#9966FF", "#66FF66", "#FFCE56"];
-const dimColors = ["#36A2EB66", "#FF638466", "#FF9F4066", "#4BC0C066", "#9966FF66", "#66FF6666", "#FFCE5666"];
+const othersKey = "Others"; // Isn't an actual party, so the api doesn't provide any information about it
+const othersColor = "#FFCE56";
 
 // Used to weigh polls that don't provide these. A margin of error of 2.5% is a sample size of about 1500
 const defaultSampleSize = 1500;
@@ -13,35 +11,30 @@ let parameters = getParameters();
 
 let lastApiLoad = 0;
 let apiIndex = null;
+let apiParties = [];
 let apiAccess = {};
 let currentDownloadingTasks = 0;
 
 let startDate = null;
 let endDate = null;
-let biasCharts = [];
+let firmSections = new Map(); // Bias analysis elements & charts for each polling firm
 let isBlockingGlobalEvents = false;
 let generalChart = null;
 let disablePadding = false;
 let hasSetFirmParameter = false;
 let isRestoringUrl = false;
 
-let dateRange = {
-    start: new Date(),
-    end: new Date(),
-    min: function() {
-        return this.start.getTime()
-    },
-    max: function() {
-        return this.end.getTime()
-    }
-};
+let dateRange = createRange(new Date(), new Date());
+// What the general chart has data for. Stays the same when zooming in, otherwise the trendlines would change
+let dataRange = dateRange;
 
 const zoomOptions = {
     pan: {
         enabled: true,
         mode: 'x',
         modifierKey: 'ctrl',
-        onPan: updateGlobalZoom
+        onPan: updateGlobalZoom,
+        onPanComplete: finishGlobalZoom
     },
     zoom: {
         drag: {
@@ -57,7 +50,8 @@ const zoomOptions = {
             backgroundColor: 'rgba(54, 162, 235, 0.3)'
         },
         mode: 'x',
-        onZoom: updateGlobalZoom
+        onZoom: updateGlobalZoom,
+        onZoomComplete: finishGlobalZoom
     }
 };
 //endregion
@@ -88,11 +82,13 @@ function loadApi(callback) {
         currentDownloadingTasks++;
         lastApiLoad = currentTime;
         showLoadingSpinner();
-        fetch('https://api.pollsteraudit.ca/v1/index.json')
-            .then(response => response.json())
-            .then(data => {
+        Promise.all(['index', 'parties'].map(name =>
+            fetch(`https://api.pollsteraudit.ca/v1/${name}.json`).then(response => response.json())
+        ))
+            .then(([index, parties]) => {
                 currentDownloadingTasks--;
-                apiIndex = data;
+                apiIndex = index;
+                apiParties = parties;
                 callback();
             }, error => {
                 currentDownloadingTasks--;
@@ -151,6 +147,38 @@ function getApiTimeRange(from, to) {
 }
 //endregion
 
+//region parties
+// Gets every party that has results within the data, using the same order as the api
+function getParties(data) {
+    const keys = [...apiParties.flatMap(party => party["abbreviations"]), othersKey];
+    return keys.filter(key => data.some(d => hasValue(d[key])));
+}
+
+/**
+ * Checks if a party didn't exist when the poll was done. <br>
+ * Only results of 0% should be ignored using this, since some results from outside those dates are real.
+ * E.x. Polls for the Reform party from before 2000 are under the Canadian Alliance (CA).
+ */
+function isOutsidePartyLifetime(key, date) {
+    const party = apiParties.find(party => party["abbreviations"].includes(key));
+    return (party?.["founded"] != null && date < Date.parse(party["founded"])) ||
+        (party?.["dissolved"] != null && date > Date.parse(party["dissolved"]));
+}
+
+function getPartyLabel(key) {
+    return key === othersKey ? lang_chart_others : key;
+}
+
+function getPartyColor(key) {
+    const party = apiParties.find(party => party["abbreviations"].includes(key));
+    return party?.["graphColor"] ?? party?.["color"] ?? othersColor;
+}
+
+function getDimPartyColor(key) {
+    return getPartyColor(key) + "66";
+}
+//endregion
+
 //region charts
 // Missing values are `null`, which `isNaN` doesn't catch since it would convert them to 0
 function hasValue(value) {
@@ -163,7 +191,7 @@ function formatMetric(value, digits) {
 }
 
 // Compute overall averages for each party
-function computeOverallAverages(data) {
+function computeOverallAverages(data, parties) {
     let totals = {}, counts = {};
     parties.forEach(p => { totals[p] = 0; counts[p] = 0; });
     data.forEach(d => {
@@ -182,7 +210,7 @@ function computeOverallAverages(data) {
 }
 
 // Compute metrics for a given firm's data
-function computeMetricsForFirm(data, overallAverages) {
+function computeMetricsForFirm(data, parties, overallAverages) {
     let metrics = {};
     parties.forEach(p => {
         const values = data.map(d => d[p]).filter(hasValue);
@@ -293,7 +321,8 @@ function drawGeneralChart() {
     });
 }
 
-function generateDataset() {
+// Gets the polls within the range, or everything that's loaded when no range is provided
+function generateDataset(range = null) {
     const data = [];
     for (let yearName in apiAccess) {
         const year = apiAccess[yearName];
@@ -308,8 +337,8 @@ function generateDataset() {
                 if (date == null) {
                     continue; // Would be treated as 1970
                 }
-                if (dateRange.min() !== dateRange.max()) { // Not first time
-                    if (date < dateRange.min() || date > dateRange.max()) {
+                if (range != null && range.min() !== range.max()) { // Not first time
+                    if (date < range.min() || date > range.max()) {
                         continue;
                     }
                 }
@@ -323,14 +352,17 @@ function generateDataset() {
                 };
                 for (const heading of headings) {
                     if (!defaultHeadings.includes(heading)) {
-                        dataLine[heading] = d[headings.indexOf(heading)];
+                        const value = d[headings.indexOf(heading)];
+                        dataLine[heading] = value === 0 && isOutsidePartyLifetime(heading, date) ? null : value;
                     }
                 }
-                if (startDate == null || dataLine.date < startDate.getTime()) {
-                    startDate = new Date(dataLine.date);
-                }
-                if (endDate == null || dataLine.date > endDate.getTime()) {
-                    endDate = new Date(dataLine.date);
+                if (range != null) { // Only keep track of what has been viewed
+                    if (startDate == null || dataLine.date < startDate.getTime()) {
+                        startDate = new Date(dataLine.date);
+                    }
+                    if (endDate == null || dataLine.date > endDate.getTime()) {
+                        endDate = new Date(dataLine.date);
+                    }
                 }
 
                 data.push(dataLine);
@@ -346,7 +378,7 @@ function updateGeneralChartData(selectedFirm = null) {
         return;
     }
 
-    const data = generateDataset();
+    const data = generateDataset(dataRange);
 
     const firms = [...new Set(data.map(d => d.PollingFirm))];
 
@@ -385,10 +417,19 @@ function updateGeneralChartData(selectedFirm = null) {
         selectedFirm = null;
     }
 
+    const parties = getParties(data);
     const newDatasets = [];
 
+    // Datasets change based on the parties & selected firm, so the hidden state is kept using a key
+    const isHidden = key => {
+        const index = generalChart.data.datasets.findIndex(dataset => dataset.key === key);
+        return index !== -1 && !generalChart.isDatasetVisible(index);
+    };
+
     // Prepare data for each party
-    parties.forEach((p, index) => {
+    parties.forEach(p => {
+        const color = getPartyColor(p);
+        const dimColor = getDimPartyColor(p);
         const partyData = data
             .filter(d => hasValue(d[p]))
             .map(d => ({
@@ -411,44 +452,45 @@ function updateGeneralChartData(selectedFirm = null) {
             ])
         );
 
-        const meta = generalChart.getDatasetMeta(index);
         newDatasets.push({
-            label: p,
+            key: p,
+            label: getPartyLabel(p),
             data: weightedPartyData,
-            borderColor: selectedFirm ? dimColors[index] : colors[index],
+            borderColor: selectedFirm ? dimColor : color,
             showLine: false, // We only want to show the trendline
-            backgroundColor: selectedFirm ? dimColors[index] : colors[index],
-            hidden: meta?.hidden ?? meta?._dataset?.hidden ?? false,
+            backgroundColor: selectedFirm ? dimColor : color,
+            hidden: isHidden(p),
             fill: false,
             borderWidth: selectedFirm ? 1 : 2,
             pointRadius: 2,
-            pointBackgroundColor: dimColors[index], //selectedFirm ? dimColors[index] : colors[index],
-            pointBorderColor: dimColors[index], //selectedFirm ? dimColors[index] : colors[index],
+            pointBackgroundColor: dimColor, //selectedFirm ? dimColor : color,
+            pointBorderColor: dimColor, //selectedFirm ? dimColor : color,
             pointHitRadius: 2
         });
     });
 
     // Highlight selected firm
     if (selectedFirm) {
-        parties.forEach((p, index) => {
+        parties.forEach(p => {
+            const color = getPartyColor(p);
             const firmData = data
                 .filter(d => d.PollingFirm === selectedFirm && hasValue(d[p]))
                 .map(d => ({ x: d.date, y: d[p] }))
                 .sort((a, b) => a.x - b.x);
 
             if (firmData.length) {
-                const meta = generalChart.getDatasetMeta(parties.length + index);
                 newDatasets.push({
-                    label: `${p} (${selectedFirm})`,
+                    key: `${p}-highlight`,
+                    label: `${getPartyLabel(p)} (${selectedFirm})`,
                     data: firmData,
-                    borderColor: colors[index],
-                    backgroundColor: colors[index],
+                    borderColor: color,
+                    backgroundColor: color,
                     borderWidth: 2, // Thicker line for emphasis
                     pointRadius: 3,
-                    hidden: meta?.hidden ?? meta?._dataset?.hidden ?? false,
+                    hidden: isHidden(`${p}-highlight`),
                     fill: false,
-                    pointBackgroundColor: colors[index],
-                    pointBorderColor: colors[index],
+                    pointBackgroundColor: color,
+                    pointBorderColor: color,
                     pointHitRadius: 2,
                     regressionTrendline: {
                         showLine: false
@@ -491,201 +533,228 @@ function sortPollingFirms(data) {
     return sortedFirms;
 }
 
+// Updates the datasets without replacing them, so that the animation is smooth and hidden parties stay hidden
+function updateDatasets(chart, newDatasets) {
+    chart.data.datasets = newDatasets.map(newDataset => {
+        const dataset = chart.data.datasets.find(dataset => dataset.label === newDataset.label);
+        return dataset === undefined ? newDataset : Object.assign(dataset, newDataset);
+    });
+    chart.update();
+}
+
+// Creates the elements & charts of a polling firm, although it doesn't set the data
+function createFirmSection(container, firm) {
+    // Create a div for this firm
+    const firmDiv = document.createElement("div");
+    firmDiv.classList.add("firm-analysis", "col");
+
+    // Firm title and overall info
+    const firmTitle = document.createElement("h3");
+    firmTitle.textContent = `${lang_firm_pollingFirm}: ${firm}`;
+    firmDiv.appendChild(firmTitle);
+
+    // Create a table for party metrics
+    const tableWrapper = document.createElement("div");
+    tableWrapper.classList.add("table-responsive");
+    const table = document.createElement("table");
+    const thead = document.createElement("thead");
+    thead.innerHTML = `<tr>
+        <th>${lang_data_party}</th>
+        <th>${lang_data_mean}</th>
+        <th>${lang_data_stdDev}</th>
+        <th>${lang_data_houseEffect}</th>
+        <th>${lang_data_outliers}</th>
+        <th>${lang_data_outlierRatio}</th>
+        <th>${lang_data_trend}</th>
+      </tr>`;
+    table.appendChild(thead);
+    const tbody = document.createElement("tbody");
+    table.appendChild(tbody);
+    tableWrapper.appendChild(table);
+    firmDiv.appendChild(tableWrapper);
+
+    // 1. Firm Polling Trend Chart (line chart for each party)
+    const trendCanvasWrapper = document.createElement("div");
+    trendCanvasWrapper.classList.add("table-responsive");
+    const trendCanvas = document.createElement("canvas");
+    trendCanvas.style.minHeight = "320px";
+    trendCanvasWrapper.appendChild(trendCanvas);
+    firmDiv.appendChild(trendCanvasWrapper);
+
+    // 2. Distribution Box Plot (using Chart.js BoxPlot plugin)
+    const boxCanvasWrapper = document.createElement("div");
+    boxCanvasWrapper.classList.add("table-responsive");
+    const boxCanvas = document.createElement("canvas");
+    boxCanvas.style.minHeight = "320px";
+    boxCanvasWrapper.appendChild(boxCanvas);
+    firmDiv.appendChild(boxCanvasWrapper);
+
+    container.appendChild(firmDiv); // The charts need to be on the page to get the right size
+
+    const trendChart = new Chart(trendCanvas.getContext("2d"), {
+        type: "line",
+        data: { datasets: [] },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    offset: !disablePadding,
+                    type: "time",
+                    time: {
+                        unit: "day",
+                        displayFormats: {
+                            quarter: 'DD MMM YYYY'
+                        }
+                    },
+                    grid: { color: theme === "dark" ? "#FFFFFF44" : "rgba(0,0,0,0.1)" },
+                    title: { display: true, text: lang_chart_date }
+                },
+                y: {
+                    grid: { color: theme === "dark" ? "#FFFFFF44" : "rgba(0,0,0,0.1)" },
+                    title: { display: true, text: lang_chart_pollingPercentage }
+                }
+            },
+            plugins: {
+                title: {
+                    display: true,
+                    text: lang_chart_firmTrendOverTime
+                },
+                zoom: zoomOptions,
+                tooltip: {
+                    callbacks: {
+                        title: function(context) {
+                            return new Date(context[0].parsed.x).toLocaleDateString();
+                        }
+                    }
+                }
+            },
+            locale: lang_site_locale,
+            normalized: true,
+            parsing: false
+        }
+    });
+    applyZoomScale(trendChart);
+
+    const boxChart = new Chart(boxCanvas.getContext("2d"), {
+        type: 'boxplot',
+        data: {
+            labels: [lang_chart_distribution],
+            datasets: []
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                title: {
+                    display: true,
+                    text: lang_chart_pollingPercentagesDistribution
+                }
+            },
+            scales: {
+                x: {
+                    grid: { color: theme === "dark" ? "#FFFFFF44" : "rgba(0,0,0,0.1)" },
+                },
+                y: {
+                    grid: { color: theme === "dark" ? "#FFFFFF44" : "rgba(0,0,0,0.1)" },
+                }
+            },
+            locale: lang_site_locale
+        }
+    });
+
+    return { firmDiv, tbody, trendChart, boxChart };
+}
+
+/**
+ * Updates the table & charts of a polling firm. <br>
+ * The trend chart uses all the loaded data instead of only what's in the date range, since the graph already hides
+ * everything outside of it. This way the lines don't need to change when zooming.
+ */
+function updateFirmSection(section, parties, metrics, firmData, loadedFirmData) {
+    section.tbody.innerHTML = parties.map(p => `<tr>
+        <td>${getPartyLabel(p)}</td>
+        <td>${formatMetric(metrics[p].mean, 2)}</td>
+        <td>${formatMetric(metrics[p].std, 2)}</td>
+        <td>${formatMetric(metrics[p].houseEffect, 2)}</td>
+        <td>${formatMetric(metrics[p].outliers, 0)}</td>
+        <td>${formatMetric(metrics[p].outlierRatio, 2)}</td>
+        <td>${formatMetric(metrics[p].trendSlope, 4)}</td>
+      </tr>`).join("");
+
+    section.trendChart.options.scales.x.offset = !disablePadding;
+    updateDatasets(section.trendChart, parties.map(p => ({
+        label: getPartyLabel(p),
+        data: loadedFirmData
+            .filter(d => hasValue(d[p]))
+            .map(d => ({ x: d.date, y: d[p] }))
+            .sort((a, b) => a.x - b.x),
+        borderColor: getPartyColor(p),
+        backgroundColor: getPartyColor(p),
+        fill: false
+    })));
+
+    // For each party, prepare an array of polling values
+    updateDatasets(section.boxChart, parties.map(p => ({
+        label: getPartyLabel(p),
+        backgroundColor: getPartyColor(p),
+        borderColor: getPartyColor(p),
+        borderWidth: 1,
+        outlierColor: '#666666',
+        itemRadius: 0,
+        data: [firmData.map(d => d[p]).filter(hasValue)] // BoxPlot plugin expects data as an array of arrays.
+    })));
+}
+
 // Draw bias analysis charts for each polling firm with expanded metrics
 function drawBiasAnalysis() {
     const container = document.getElementById("biasAnalysisContainer");
     if (!container) {
         return;
     }
-
-    const data = generateDataset();
-
-    const overallAverages = computeOverallAverages(data);
-    biasCharts.forEach(chart => chart.destroy()); // Otherwise they stay in memory, and keep getting updated
-    biasCharts = [];
-    container.innerHTML = ""; // Clear previous content
     if (currentDownloadingTasks === 0) {
         hideLoadingSpinner();
     }
 
+    const data = generateDataset(dateRange);
+    const loadedData = generateDataset();
+    const parties = getParties(data);
+    const overallAverages = computeOverallAverages(data, parties);
+
     // Sort firms by poll count in descending order
     const sortedFirms = sortPollingFirms(data);
 
-    sortedFirms.forEach(firm => {
+    // Remove firms that aren't part of this date range
+    for (const [firm, section] of [...firmSections]) {
+        if (!sortedFirms.includes(firm)) {
+            section.trendChart.destroy();
+            section.boxChart.destroy();
+            section.firmDiv.remove();
+            firmSections.delete(firm);
+        }
+    }
+
+    sortedFirms.forEach((firm, index) => {
+        if (!firmSections.has(firm)) {
+            firmSections.set(firm, createFirmSection(container, firm));
+        }
+        const section = firmSections.get(firm);
+        if (container.children[index] !== section.firmDiv) {
+            container.insertBefore(section.firmDiv, container.children[index]);
+        }
         const firmData = data.filter(d => d.PollingFirm === firm);
-        const metrics = computeMetricsForFirm(firmData, overallAverages);
-
-        // Create a div for this firm
-        const firmDiv = document.createElement("div");
-        firmDiv.className = "firm-analysis";
-        firmDiv.classList.add("firm-analysis", "col");
-
-        // Firm title and overall info
-        const firmTitle = document.createElement("h3");
-        firmTitle.textContent = `${lang_firm_pollingFirm}: ${firm}`;
-        firmDiv.appendChild(firmTitle);
-
-        // Create a table for party metrics
-        const tableWrapper = document.createElement("div");
-        tableWrapper.classList.add("table-responsive");
-        const table = document.createElement("table");
-        const thead = document.createElement("thead");
-        thead.innerHTML = `<tr>
-            <th>${lang_data_party}</th>
-            <th>${lang_data_mean}</th>
-            <th>${lang_data_stdDev}</th>
-            <th>${lang_data_houseEffect}</th>
-            <th>${lang_data_outliers}</th>
-            <th>${lang_data_outlierRatio}</th>
-            <th>${lang_data_trend}</th>
-          </tr>`;
-        table.appendChild(thead);
-        const tbody = document.createElement("tbody");
-        parties.forEach(p => {
-            const row = document.createElement("tr");
-            row.innerHTML = `<td>${p}</td>
-            <td>${formatMetric(metrics[p].mean, 2)}</td>
-            <td>${formatMetric(metrics[p].std, 2)}</td>
-            <td>${formatMetric(metrics[p].houseEffect, 2)}</td>
-            <td>${formatMetric(metrics[p].outliers, 0)}</td>
-            <td>${formatMetric(metrics[p].outlierRatio, 2)}</td>
-            <td>${formatMetric(metrics[p].trendSlope, 4)}</td>`;
-            tbody.appendChild(row);
-        });
-        table.appendChild(tbody);
-        tableWrapper.appendChild(table);
-        firmDiv.appendChild(tableWrapper);
-
-        // 1. Firm Polling Trend Chart (line chart for each party)
-        const trendCanvasWrapper = document.createElement("div");
-        trendCanvasWrapper.classList.add("table-responsive");
-        const trendCanvas = document.createElement("canvas");
-        trendCanvas.style.minHeight = "320px";
-        const trendCanvasId = "chart-firmTrend-" + firm.replace(/\s+/g, "_");
-        trendCanvas.id = trendCanvasId;
-        trendCanvasWrapper.appendChild(trendCanvas);
-        firmDiv.appendChild(trendCanvasWrapper);
-
-        // 2. Distribution Box Plot (using Chart.js BoxPlot plugin)
-        const boxCanvasWrapper = document.createElement("div");
-        boxCanvasWrapper.classList.add("table-responsive");
-        const boxCanvas = document.createElement("canvas");
-        boxCanvas.style.minHeight = "320px";
-        const boxCanvasId = "chart-boxplot-" + firm.replace(/\s+/g, "_");
-        boxCanvas.id = boxCanvasId;
-        boxCanvasWrapper.appendChild(boxCanvas);
-        firmDiv.appendChild(boxCanvasWrapper);
-
-        container.appendChild(firmDiv);
-
-        // Create Firm Polling Trend Chart (line chart for each party)
-        const datasetsTrend = [];
-        parties.forEach((p, index) => {
-            let partyData = firmData.filter(d => hasValue(d[p])).map(d => ({ x: d.date, y: d[p] }));
-            partyData.sort((a, b) => a.x - b.x);
-            datasetsTrend.push({
-                label: p,
-                data: partyData,
-                borderColor: colors[index],
-                backgroundColor: colors[index],
-                fill: false
-            });
-        });
-        const ctxTrend = document.getElementById(trendCanvasId).getContext("2d");
-        const latestChart = new Chart(ctxTrend, {
-            type: "line",
-            data: { datasets: datasetsTrend },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    x: {
-                        offset: !disablePadding,
-                        type: "time",
-                        time: {
-                            unit: "day",
-                            displayFormats: {
-                                quarter: 'DD MMM YYYY'
-                            }
-                        },
-                        grid: { color: theme === "dark" ? "#FFFFFF44" : "rgba(0,0,0,0.1)" },
-                        title: { display: true, text: lang_chart_date }
-                    },
-                    y: {
-                        grid: { color: theme === "dark" ? "#FFFFFF44" : "rgba(0,0,0,0.1)" },
-                        title: { display: true, text: lang_chart_pollingPercentage }
-                    }
-                },
-                plugins: {
-                    title: {
-                        display: true,
-                        text: lang_chart_firmTrendOverTime
-                    },
-                    zoom: zoomOptions,
-                    tooltip: {
-                        callbacks: {
-                            title: function(context) {
-                                return new Date(context[0].parsed.x).toLocaleDateString();
-                            }
-                        }
-                    }
-                },
-                locale: lang_site_locale,
-                normalized: true,
-                parsing: false
-            }
-        });
-        applyZoomScale(latestChart);
-        biasCharts.push(latestChart);
-
-        // Create Distribution Box Plot Chart
-        // For each party, prepare an array of polling values
-        const datasetsBox = parties.map((p, index) => {
-            const values = firmData.map(d => d[p]).filter(hasValue);
-            return {
-                label: p,
-                backgroundColor: colors[index],
-                borderColor: colors[index],
-                borderWidth: 1,
-                outlierColor: '#666666',
-                itemRadius: 0,
-                data: [values] // BoxPlot plugin expects data as an array of arrays.
-            };
-        });
-        const ctxBox = document.getElementById(boxCanvasId).getContext("2d");
-        const boxChart = new Chart(ctxBox, {
-            type: 'boxplot',
-            data: {
-                labels: [lang_chart_distribution],
-                datasets: datasetsBox
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    title: {
-                        display: true,
-                        text: lang_chart_pollingPercentagesDistribution
-                    }
-                },
-                scales: {
-                    x: {
-                        grid: { color: theme === "dark" ? "#FFFFFF44" : "rgba(0,0,0,0.1)" },
-                    },
-                    y: {
-                        grid: { color: theme === "dark" ? "#FFFFFF44" : "rgba(0,0,0,0.1)" },
-                    }
-                },
-                locale: lang_site_locale
-            }
-        });
-        biasCharts.push(boxChart);
+        const loadedFirmData = loadedData.filter(d => d.PollingFirm === firm);
+        const metrics = computeMetricsForFirm(firmData, parties, overallAverages);
+        updateFirmSection(section, parties, metrics, firmData, loadedFirmData);
     });
+
+    document.getElementById("biasAnalysisFiller")?.remove();
     if (sortedFirms.length % 2 === 1) { // Odd amount, so add a filler at the bottom
-        const firmDiv = document.createElement("div");
-        firmDiv.classList.add("col", "flex-md-grow-1");
-        firmDiv.style.flexGrow = "0";
-        container.appendChild(firmDiv);
+        const fillerDiv = document.createElement("div");
+        fillerDiv.id = "biasAnalysisFiller";
+        fillerDiv.classList.add("col", "flex-md-grow-1");
+        fillerDiv.style.flexGrow = "0";
+        container.appendChild(fillerDiv);
     }
 }
 
@@ -715,52 +784,64 @@ function applyZoomScale(graph) {
     isBlockingGlobalEvents = false;
 }
 
+// Zooms every chart that has a date axis to the current date range
+function syncChartZoom(ignoredChart = null) {
+    const charts = [...firmSections.values()].map(section => section.trendChart);
+    if (generalChart != null) {
+        charts.push(generalChart);
+    }
+    charts.filter(chart => chart !== ignoredChart).forEach(applyZoomScale);
+}
+
+// Gets called constantly while panning & pinching, so this only does what's needed to keep the charts in sync
 function updateGlobalZoom(event) {
     if (isBlockingGlobalEvents) {
         return;
     }
-    isBlockingGlobalEvents = true;
-    const chart = event.chart;
-    const zoomBounds = chart.getZoomedScaleBounds();
+    const zoomBounds = event.chart.getZoomedScaleBounds();
     dateRange.start = new Date(zoomBounds.x.min);
     dateRange.end = new Date(zoomBounds.x.max);
-    biasCharts.forEach(otherChart => {
-        if (otherChart !== chart) {
-            otherChart.zoomScale("x", {"min": dateRange.min(), "max": dateRange.max()}, "zoom");
-        }
-    });
-    if (generalChart != null) {
-        generalChart.zoomScale("x", {"min": dateRange.min(), "max": dateRange.max()}, "zoom");
-    }
+    syncChartZoom(event.chart);
+    updateButtonLabel(formatDate(dateRange.start), formatDate(dateRange.end));
+}
+
+function finishGlobalZoom() {
     disablePadding = true;
-    setRange(dateRange.start, dateRange.end, false)
-    isBlockingGlobalEvents = false;
-    drawBiasAnalysis(); // TODO: Update graph datasets so that the animation is smooth
+    // Panning can go outside of what's loaded
+    const needsData = dateRange.min() < dataRange.min() || dateRange.max() > dataRange.max();
+    setRange(dateRange.start, dateRange.end, needsData);
+    if (!needsData) {
+        drawBiasAnalysis();
+    }
 }
 //endregion
 
 //region date range
+function createRange(start, end) {
+    return {
+        start: start,
+        end: end,
+        min: function() {
+            return this.start.getTime()
+        },
+        max: function() {
+            return this.end.getTime()
+        }
+    };
+}
+
 function formatDate(date) {
     return date.toISOString().split('T')[0];
 }
 
 function setRange(start, end, updateData=true, label=null) {
-    if (start == null) {
-        document.getElementById('startDate').value = formatDate(startDate == null ? end : startDate);
-    } else {
-        document.getElementById('startDate').value = formatDate(start);
-    }
-
+    const shownStart = start ?? startDate ?? getElectionStart(end) ?? end;
+    document.getElementById('startDate').value = formatDate(shownStart);
     document.getElementById('endDate').value = formatDate(end);
 
     if (start == null) {
-        // TODO: end label?
-        setButtonLabel(label == null ? lang_time_all : label);
-        if (startDate == null) {
-            updateDateRange(end, end, updateData);
-        } else {
-            updateDateRange(startDate, end, updateData);
-        }
+        setButtonLabel(label == null ? `${lang_time_until} ${formatDate(end)}` : label);
+        updateDateRange(shownStart, end, updateData);
     } else {
         if (end === endDate) {
             setButtonLabel(label == null ? `${lang_time_since} ${formatDate(start)}` : label)
@@ -773,16 +854,15 @@ function setRange(start, end, updateData=true, label=null) {
         }
         updateDateRange(start, end, updateData);
     }
-    if (label !== lang_time_all) { // Default
-        const newStart = start == null ? null : formatDate(start);
-        const newEnd = (end == null || end === endDate) ? null : formatDate(end);
-        let newUrl = updateUrlParameter(
-            updateUrlParameter(window.location.href, "startDate", newStart),
-            "endDate",
-            newEnd
-        );
-        updateHistory({ startDate: newStart, endDate: newEnd }, newUrl);
-    }
+    const newStart = formatDate(shownStart);
+    // The end date is only the latest poll that was viewed, so it can't be left out unless there's nothing after it
+    const newEnd = end === endDate && end.getTime() >= getLatestPollTime() ? null : formatDate(end);
+    let newUrl = updateUrlParameter(
+        updateUrlParameter(window.location.href, "startDate", newStart),
+        "endDate",
+        newEnd
+    );
+    updateHistory({ startDate: newStart, endDate: newEnd }, newUrl);
 }
 
 function setRangeToLastPeriod() {
@@ -906,12 +986,23 @@ function getLatestPreCampaignPeriod() {
     return [new Date(preCampaignRange[0]), new Date(preCampaignRange[1])];
 }
 
+// Gets the start date of the election period that a date is part of
+function getElectionStart(date) {
+    const startTimes = Object.values(apiIndex).map(year => year["range"][0]).filter(time => time <= date);
+    return startTimes.length === 0 ? null : new Date(Math.max(...startTimes));
+}
+
+// Gets the date of the latest poll available in the api
+function getLatestPollTime() {
+    return Math.max(...Object.values(apiIndex).map(year => year["range"][1]));
+}
+
 /**
  * Moves the end date to the latest poll available in the api. <br>
  * Until then, it's only the latest poll that you've seen so far.
  */
 function moveEndDateToLatest() {
-    const latestTime = Math.max(...Object.values(apiIndex).map(year => year["range"][1]));
+    const latestTime = getLatestPollTime();
     if (endDate == null || latestTime > endDate.getTime()) {
         endDate = new Date(latestTime);
     }
@@ -996,20 +1087,10 @@ function setButtonLabel(text) {
 
 function updateDateRange(start, end, updateGraphs) {
     if (updateGraphs) {
-        dateRange.start = start;
-        dateRange.end = end;
+        dateRange = createRange(start, end);
+        dataRange = createRange(start, end);
         getApiTimeRange(start, end);
-
-        isBlockingGlobalEvents = true;
-        if (biasCharts) {
-            biasCharts.forEach(otherChart => {
-                otherChart.zoomScale("x", {"min": dateRange.min(), "max": dateRange.max()}, "zoom");
-            });
-        }
-        if (generalChart) {
-            generalChart.zoomScale("x", {"min": dateRange.min(), "max": dateRange.max()}, "zoom");
-        }
-        isBlockingGlobalEvents = false;
+        syncChartZoom();
     }
 }
 //endregion
@@ -1114,13 +1195,11 @@ window.addEventListener('DOMContentLoaded', () => {
                 generalChart.options.scales.y.grid.color = gridColor;
                 generalChart.update('none');
             }
-            if (biasCharts != null) {
-                biasCharts.forEach(chart => {
-                    chart.options.scales.x.grid.color = gridColor;
-                    chart.options.scales.y.grid.color = gridColor;
-                    chart.update('none');
-                });
-            }
+            [...firmSections.values()].flatMap(section => [section.trendChart, section.boxChart]).forEach(chart => {
+                chart.options.scales.x.grid.color = gridColor;
+                chart.options.scales.y.grid.color = gridColor;
+                chart.update('none');
+            });
         }, 1);
     }, false);
 

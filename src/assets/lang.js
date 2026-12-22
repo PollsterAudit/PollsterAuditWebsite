@@ -33,4 +33,5 @@ const lang_time_campaignPeriod = "{% t 'time.campaignPeriod' %}";
 const lang_time_preCampaignPeriod = "{% t 'time.preCampaignPeriod' %}";
 const lang_time_to = "{% t 'time.to' %}";
 const lang_time_since = "{% t 'time.since' %}";
+const lang_time_until = "{% t 'time.until' %}";
 const lang_time_mustBeBefore = "{% t 'time.mustBeBefore' %}";
