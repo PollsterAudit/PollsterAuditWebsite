@@ -888,26 +888,44 @@ function getLatestPreCampaignPeriod() {
     return [new Date(preCampaignRange[0]), new Date(preCampaignRange[1])];
 }
 
+/**
+ * Moves the end date to the latest poll available in the api. <br>
+ * Until then, it's only the latest poll that you've seen so far.
+ */
+function moveEndDateToLatest() {
+    const latestTime = Math.max(...Object.values(apiIndex).map(year => year["range"][1]));
+    if (endDate == null || latestTime > endDate.getTime()) {
+        endDate = new Date(latestTime);
+    }
+}
+
 function setRangeFormat(range, fromStartup=true) {
+    if (apiIndex == null) {
+        return;
+    }
+    if (endDate == null || ['last7', 'last30', 'last6Months', 'sinceLastElection'].includes(range)) {
+        moveEndDateToLatest();
+    }
+
     let start, end;
     let label = null;
 
     switch (range) {
         case 'last7':
-            start = new Date();
-            start.setDate(endDate.getDate() - 6);
+            start = new Date(endDate);
+            start.setUTCDate(start.getUTCDate() - 6);
             end = endDate;
             label = lang_time_last7Days;
             break;
         case 'last30':
-            start = new Date();
-            start.setDate(endDate.getDate() - 29);
+            start = new Date(endDate);
+            start.setUTCDate(start.getUTCDate() - 29);
             end = endDate;
             label = lang_time_last30Days;
             break;
         case 'last6Months':
-            start = new Date();
-            start.setMonth(endDate.getMonth() - 6);
+            start = new Date(endDate);
+            start.setUTCMonth(start.getUTCMonth() - 6);
             end = endDate;
             label = lang_time_last6Months;
             break;
