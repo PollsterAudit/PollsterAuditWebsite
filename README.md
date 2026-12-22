@@ -40,7 +40,7 @@
 
 PollsterAudit supports both **English** and **French**. If you'd like to help translate into additional languages or improve existing translations:
 
-- Go to the [`_data/lang`](https://github.com/PollsterAudit/PollsterAuditWebsite/tree/main/_data/lang) folder.
+- Go to the [`src/_data/lang`](https://github.com/PollsterAudit/PollsterAuditWebsite/tree/main/src/_data/lang) folder.
 - Edit or create translation files.
 - Submit a pull request or open an issue if you need help.
 
