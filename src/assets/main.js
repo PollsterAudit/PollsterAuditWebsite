@@ -1,9 +1,7 @@
 //region global variables
 const defaultHeadings = ["PollingFirm", "Date", "Citation", "MarginOfError", "SampleSize"];
-// TODO: V Should be dynamic based on the data
-const parties = ["CPC", "LPC", "NDP", "BQ", "PPC", "GPC", "Others"];
-const colors = ["#36A2EB", "#FF6384", "#FF9F40", "#4BC0C0", "#9966FF", "#66FF66", "#FFCE56"];
-const dimColors = ["#36A2EB66", "#FF638466", "#FF9F4066", "#4BC0C066", "#9966FF66", "#66FF6666", "#FFCE5666"];
+const othersKey = "Others"; // Isn't an actual party, so the api doesn't provide any information about it
+const othersColor = "#FFCE56";
 
 // Used to weigh polls that don't provide these. A margin of error of 2.5% is a sample size of about 1500
 const defaultSampleSize = 1500;
@@ -13,6 +11,7 @@ let parameters = getParameters();
 
 let lastApiLoad = 0;
 let apiIndex = null;
+let apiParties = [];
 let apiAccess = {};
 let currentDownloadingTasks = 0;
 
@@ -88,11 +87,13 @@ function loadApi(callback) {
         currentDownloadingTasks++;
         lastApiLoad = currentTime;
         showLoadingSpinner();
-        fetch('https://api.pollsteraudit.ca/v1/index.json')
-            .then(response => response.json())
-            .then(data => {
+        Promise.all(['index', 'parties'].map(name =>
+            fetch(`https://api.pollsteraudit.ca/v1/${name}.json`).then(response => response.json())
+        ))
+            .then(([index, parties]) => {
                 currentDownloadingTasks--;
-                apiIndex = data;
+                apiIndex = index;
+                apiParties = parties;
                 callback();
             }, error => {
                 currentDownloadingTasks--;
@@ -151,6 +152,27 @@ function getApiTimeRange(from, to) {
 }
 //endregion
 
+//region parties
+// Gets every party that has results within the data, using the same order as the api
+function getParties(data) {
+    const keys = [...apiParties.flatMap(party => party["abbreviations"]), othersKey];
+    return keys.filter(key => data.some(d => hasValue(d[key])));
+}
+
+function getPartyLabel(key) {
+    return key === othersKey ? lang_chart_others : key;
+}
+
+function getPartyColor(key) {
+    const party = apiParties.find(party => party["abbreviations"].includes(key));
+    return party?.["graphColor"] ?? party?.["color"] ?? othersColor;
+}
+
+function getDimPartyColor(key) {
+    return getPartyColor(key) + "66";
+}
+//endregion
+
 //region charts
 // Missing values are `null`, which `isNaN` doesn't catch since it would convert them to 0
 function hasValue(value) {
@@ -163,7 +185,7 @@ function formatMetric(value, digits) {
 }
 
 // Compute overall averages for each party
-function computeOverallAverages(data) {
+function computeOverallAverages(data, parties) {
     let totals = {}, counts = {};
     parties.forEach(p => { totals[p] = 0; counts[p] = 0; });
     data.forEach(d => {
@@ -182,7 +204,7 @@ function computeOverallAverages(data) {
 }
 
 // Compute metrics for a given firm's data
-function computeMetricsForFirm(data, overallAverages) {
+function computeMetricsForFirm(data, parties, overallAverages) {
     let metrics = {};
     parties.forEach(p => {
         const values = data.map(d => d[p]).filter(hasValue);
@@ -385,10 +407,19 @@ function updateGeneralChartData(selectedFirm = null) {
         selectedFirm = null;
     }
 
+    const parties = getParties(data);
     const newDatasets = [];
 
+    // Datasets change based on the parties & selected firm, so the hidden state is kept using a key
+    const isHidden = key => {
+        const index = generalChart.data.datasets.findIndex(dataset => dataset.key === key);
+        return index !== -1 && !generalChart.isDatasetVisible(index);
+    };
+
     // Prepare data for each party
-    parties.forEach((p, index) => {
+    parties.forEach(p => {
+        const color = getPartyColor(p);
+        const dimColor = getDimPartyColor(p);
         const partyData = data
             .filter(d => hasValue(d[p]))
             .map(d => ({
@@ -411,44 +442,45 @@ function updateGeneralChartData(selectedFirm = null) {
             ])
         );
 
-        const meta = generalChart.getDatasetMeta(index);
         newDatasets.push({
-            label: p,
+            key: p,
+            label: getPartyLabel(p),
             data: weightedPartyData,
-            borderColor: selectedFirm ? dimColors[index] : colors[index],
+            borderColor: selectedFirm ? dimColor : color,
             showLine: false, // We only want to show the trendline
-            backgroundColor: selectedFirm ? dimColors[index] : colors[index],
-            hidden: meta?.hidden ?? meta?._dataset?.hidden ?? false,
+            backgroundColor: selectedFirm ? dimColor : color,
+            hidden: isHidden(p),
             fill: false,
             borderWidth: selectedFirm ? 1 : 2,
             pointRadius: 2,
-            pointBackgroundColor: dimColors[index], //selectedFirm ? dimColors[index] : colors[index],
-            pointBorderColor: dimColors[index], //selectedFirm ? dimColors[index] : colors[index],
+            pointBackgroundColor: dimColor, //selectedFirm ? dimColor : color,
+            pointBorderColor: dimColor, //selectedFirm ? dimColor : color,
             pointHitRadius: 2
         });
     });
 
     // Highlight selected firm
     if (selectedFirm) {
-        parties.forEach((p, index) => {
+        parties.forEach(p => {
+            const color = getPartyColor(p);
             const firmData = data
                 .filter(d => d.PollingFirm === selectedFirm && hasValue(d[p]))
                 .map(d => ({ x: d.date, y: d[p] }))
                 .sort((a, b) => a.x - b.x);
 
             if (firmData.length) {
-                const meta = generalChart.getDatasetMeta(parties.length + index);
                 newDatasets.push({
-                    label: `${p} (${selectedFirm})`,
+                    key: `${p}-highlight`,
+                    label: `${getPartyLabel(p)} (${selectedFirm})`,
                     data: firmData,
-                    borderColor: colors[index],
-                    backgroundColor: colors[index],
+                    borderColor: color,
+                    backgroundColor: color,
                     borderWidth: 2, // Thicker line for emphasis
                     pointRadius: 3,
-                    hidden: meta?.hidden ?? meta?._dataset?.hidden ?? false,
+                    hidden: isHidden(`${p}-highlight`),
                     fill: false,
-                    pointBackgroundColor: colors[index],
-                    pointBorderColor: colors[index],
+                    pointBackgroundColor: color,
+                    pointBorderColor: color,
                     pointHitRadius: 2,
                     regressionTrendline: {
                         showLine: false
@@ -500,7 +532,8 @@ function drawBiasAnalysis() {
 
     const data = generateDataset();
 
-    const overallAverages = computeOverallAverages(data);
+    const parties = getParties(data);
+    const overallAverages = computeOverallAverages(data, parties);
     biasCharts.forEach(chart => chart.destroy()); // Otherwise they stay in memory, and keep getting updated
     biasCharts = [];
     container.innerHTML = ""; // Clear previous content
@@ -513,7 +546,7 @@ function drawBiasAnalysis() {
 
     sortedFirms.forEach(firm => {
         const firmData = data.filter(d => d.PollingFirm === firm);
-        const metrics = computeMetricsForFirm(firmData, overallAverages);
+        const metrics = computeMetricsForFirm(firmData, parties, overallAverages);
 
         // Create a div for this firm
         const firmDiv = document.createElement("div");
@@ -543,7 +576,7 @@ function drawBiasAnalysis() {
         const tbody = document.createElement("tbody");
         parties.forEach(p => {
             const row = document.createElement("tr");
-            row.innerHTML = `<td>${p}</td>
+            row.innerHTML = `<td>${getPartyLabel(p)}</td>
             <td>${formatMetric(metrics[p].mean, 2)}</td>
             <td>${formatMetric(metrics[p].std, 2)}</td>
             <td>${formatMetric(metrics[p].houseEffect, 2)}</td>
@@ -580,14 +613,14 @@ function drawBiasAnalysis() {
 
         // Create Firm Polling Trend Chart (line chart for each party)
         const datasetsTrend = [];
-        parties.forEach((p, index) => {
+        parties.forEach(p => {
             let partyData = firmData.filter(d => hasValue(d[p])).map(d => ({ x: d.date, y: d[p] }));
             partyData.sort((a, b) => a.x - b.x);
             datasetsTrend.push({
-                label: p,
+                label: getPartyLabel(p),
                 data: partyData,
-                borderColor: colors[index],
-                backgroundColor: colors[index],
+                borderColor: getPartyColor(p),
+                backgroundColor: getPartyColor(p),
                 fill: false
             });
         });
@@ -640,12 +673,12 @@ function drawBiasAnalysis() {
 
         // Create Distribution Box Plot Chart
         // For each party, prepare an array of polling values
-        const datasetsBox = parties.map((p, index) => {
+        const datasetsBox = parties.map(p => {
             const values = firmData.map(d => d[p]).filter(hasValue);
             return {
-                label: p,
-                backgroundColor: colors[index],
-                borderColor: colors[index],
+                label: getPartyLabel(p),
+                backgroundColor: getPartyColor(p),
+                borderColor: getPartyColor(p),
                 borderWidth: 1,
                 outlierColor: '#666666',
                 itemRadius: 0,
