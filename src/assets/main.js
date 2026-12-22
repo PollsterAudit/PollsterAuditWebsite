@@ -835,22 +835,13 @@ function formatDate(date) {
 }
 
 function setRange(start, end, updateData=true, label=null) {
-    if (start == null) {
-        document.getElementById('startDate').value = formatDate(startDate == null ? end : startDate);
-    } else {
-        document.getElementById('startDate').value = formatDate(start);
-    }
-
+    const shownStart = start ?? startDate ?? getElectionStart(end) ?? end;
+    document.getElementById('startDate').value = formatDate(shownStart);
     document.getElementById('endDate').value = formatDate(end);
 
     if (start == null) {
-        // TODO: end label?
-        setButtonLabel(label == null ? lang_time_all : label);
-        if (startDate == null) {
-            updateDateRange(end, end, updateData);
-        } else {
-            updateDateRange(startDate, end, updateData);
-        }
+        setButtonLabel(label == null ? `${lang_time_until} ${formatDate(end)}` : label);
+        updateDateRange(shownStart, end, updateData);
     } else {
         if (end === endDate) {
             setButtonLabel(label == null ? `${lang_time_since} ${formatDate(start)}` : label)
@@ -863,8 +854,7 @@ function setRange(start, end, updateData=true, label=null) {
         }
         updateDateRange(start, end, updateData);
     }
-    const shownStart = start ?? startDate;
-    const newStart = shownStart == null ? null : formatDate(shownStart);
+    const newStart = formatDate(shownStart);
     // The end date is only the latest poll that was viewed, so it can't be left out unless there's nothing after it
     const newEnd = end === endDate && end.getTime() >= getLatestPollTime() ? null : formatDate(end);
     let newUrl = updateUrlParameter(
@@ -994,6 +984,12 @@ function getLatestPreCampaignPeriod() {
         }
     }
     return [new Date(preCampaignRange[0]), new Date(preCampaignRange[1])];
+}
+
+// Gets the start date of the election period that a date is part of
+function getElectionStart(date) {
+    const startTimes = Object.values(apiIndex).map(year => year["range"][0]).filter(time => time <= date);
+    return startTimes.length === 0 ? null : new Date(Math.max(...startTimes));
 }
 
 // Gets the date of the latest poll available in the api

@@ -59,6 +59,7 @@
     "preCampaignPeriod": "Pre-Campaign Period",
     "to": "to",
     "since": "Since",
+    "until": "Until",
     "mustBeBefore": "Start date cannot be after end date."
   },
   "404": {
