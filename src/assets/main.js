@@ -5,6 +5,10 @@ const parties = ["CPC", "LPC", "NDP", "BQ", "PPC", "GPC", "Others"];
 const colors = ["#36A2EB", "#FF6384", "#FF9F40", "#4BC0C0", "#9966FF", "#66FF66", "#FFCE56"];
 const dimColors = ["#36A2EB66", "#FF638466", "#FF9F4066", "#4BC0C066", "#9966FF66", "#66FF6666", "#FFCE5666"];
 
+// Used to weigh polls that don't provide these. A margin of error of 2.5% is a sample size of about 1500
+const defaultSampleSize = 1500;
+const defaultMarginOfError = 2.5;
+
 const parameters = getParameters();
 
 let lastApiLoad = 0;
@@ -365,11 +369,13 @@ function updateGeneralChartData(selectedFirm = null) {
             .sort((a, b) => a.x - b.x);
 
         // This is how we calculate weights per data point!
+        const sampleSizeWeight = WeightStrategies.logScaled('SampleSize');
         const weightedPartyData = WeightStrategies.applyWeights(
             partyData,
             WeightStrategies.combineWeightFns([
-                WeightStrategies.logScaled('SampleSize'),
-                WeightStrategies.inverseError('MarginOfError', 2.5)
+                // Without a default, polls that don't have a sample size would end up with a weight of 0
+                d => sampleSizeWeight(d.SampleSize > 0 ? d : { SampleSize: defaultSampleSize }),
+                WeightStrategies.inverseError('MarginOfError', defaultMarginOfError)
             ])
         );
 
