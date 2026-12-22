@@ -24,23 +24,17 @@ let disablePadding = false;
 let hasSetFirmParameter = false;
 let isRestoringUrl = false;
 
-let dateRange = {
-    start: new Date(),
-    end: new Date(),
-    min: function() {
-        return this.start.getTime()
-    },
-    max: function() {
-        return this.end.getTime()
-    }
-};
+let dateRange = createRange(new Date(), new Date());
+// What the general chart has data for. Stays the same when zooming in, otherwise the trendlines would change
+let dataRange = dateRange;
 
 const zoomOptions = {
     pan: {
         enabled: true,
         mode: 'x',
         modifierKey: 'ctrl',
-        onPan: updateGlobalZoom
+        onPan: updateGlobalZoom,
+        onPanComplete: finishGlobalZoom
     },
     zoom: {
         drag: {
@@ -56,7 +50,8 @@ const zoomOptions = {
             backgroundColor: 'rgba(54, 162, 235, 0.3)'
         },
         mode: 'x',
-        onZoom: updateGlobalZoom
+        onZoom: updateGlobalZoom,
+        onZoomComplete: finishGlobalZoom
     }
 };
 //endregion
@@ -383,7 +378,7 @@ function updateGeneralChartData(selectedFirm = null) {
         return;
     }
 
-    const data = generateDataset(dateRange);
+    const data = generateDataset(dataRange);
 
     const firms = [...new Set(data.map(d => d.PollingFirm))];
 
@@ -798,6 +793,7 @@ function syncChartZoom(ignoredChart = null) {
     charts.filter(chart => chart !== ignoredChart).forEach(applyZoomScale);
 }
 
+// Gets called constantly while panning & pinching, so this only does what's needed to keep the charts in sync
 function updateGlobalZoom(event) {
     if (isBlockingGlobalEvents) {
         return;
@@ -806,13 +802,34 @@ function updateGlobalZoom(event) {
     dateRange.start = new Date(zoomBounds.x.min);
     dateRange.end = new Date(zoomBounds.x.max);
     syncChartZoom(event.chart);
+    updateButtonLabel(formatDate(dateRange.start), formatDate(dateRange.end));
+}
+
+function finishGlobalZoom() {
     disablePadding = true;
-    setRange(dateRange.start, dateRange.end, false)
-    drawBiasAnalysis();
+    // Panning can go outside of what's loaded
+    const needsData = dateRange.min() < dataRange.min() || dateRange.max() > dataRange.max();
+    setRange(dateRange.start, dateRange.end, needsData);
+    if (!needsData) {
+        drawBiasAnalysis();
+    }
 }
 //endregion
 
 //region date range
+function createRange(start, end) {
+    return {
+        start: start,
+        end: end,
+        min: function() {
+            return this.start.getTime()
+        },
+        max: function() {
+            return this.end.getTime()
+        }
+    };
+}
+
 function formatDate(date) {
     return date.toISOString().split('T')[0];
 }
@@ -1069,8 +1086,8 @@ function setButtonLabel(text) {
 
 function updateDateRange(start, end, updateGraphs) {
     if (updateGraphs) {
-        dateRange.start = start;
-        dateRange.end = end;
+        dateRange = createRange(start, end);
+        dataRange = createRange(start, end);
         getApiTimeRange(start, end);
         syncChartZoom();
     }
