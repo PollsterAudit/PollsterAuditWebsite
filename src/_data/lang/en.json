@@ -7,7 +7,8 @@
   },
   "general": {
     "apply": "Apply",
-    "loadingError": "Some of the polling data could not be loaded. Please try again later."
+    "loadingError": "Some of the polling data could not be loaded. Please try again later.",
+    "howCalculated": "How is this calculated?"
   },
   "page": {
     "home": "Home",
