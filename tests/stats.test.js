@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const {
-    DAY, statsOptions, estimateTrend, getDifferences, getHouseEffect, isSignificant, getSpread, getDrift
+    DAY, statsOptions, estimateTrend, getDifferences, getHouseEffect, isSignificant, countOutliers, getSpread, getDrift
 } = require('../src/assets/stats.js');
 
 const start = Date.UTC(2024, 0, 1);
@@ -116,6 +116,11 @@ test('missing results are not counted as 0%', () => {
     const result = getFirmHouseEffect(polls, 'Partial');
     assert.strictEqual(result.count, 29);
     assert.ok(Math.abs(result.value) < 1);
+});
+
+test('counts outliers', () => {
+    assert.strictEqual(countOutliers([0, 1, -1, 0, 1, -1, 0, 1, -1, 8]), 1);
+    assert.strictEqual(countOutliers([2, 2, 2]), 0);
 });
 
 test('spread is about 1 when the only error is from sampling', () => {

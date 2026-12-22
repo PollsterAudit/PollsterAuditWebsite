@@ -265,8 +265,11 @@ function computeMetricsForFirm(data, parties, differences) {
         const mean = values.reduce((a, b) => a + b, 0) / values.length;
         const std = Math.sqrt(values.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / values.length);
         const houseEffect = getHouseEffect(data, p, differences).value;
-        const outliers = count ? values.filter(v => Math.abs(v - mean) > 2 * std).length : NaN;
-        const outlierRatio = outliers / count;
+        // Based on the difference with other firms, otherwise actual changes in public opinion would be outliers
+        const comparisons = data.map(d => differences.get(d)?.[p]).filter(hasValue);
+        const isComparable = comparisons.length >= statsOptions.minPolls;
+        const outliers = isComparable ? countOutliers(comparisons) : NaN;
+        const outlierRatio = outliers / comparisons.length;
         // Trend: linear regression (convert dates to numeric)
         const x = [];
         const y = [];

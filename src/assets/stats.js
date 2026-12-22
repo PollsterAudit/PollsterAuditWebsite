@@ -160,6 +160,13 @@ function getHouseEffect(polls, party, differences, options = statsOptions) {
     return { count: values.length, value: mean, margin: margin };
 }
 
+// Counts the values that are more than 2 standard deviations away from the average
+function countOutliers(values) {
+    const mean = getMean(values);
+    const deviation = Math.sqrt(getMean(values.map(value => Math.pow(value - mean, 2))));
+    return values.filter(value => Math.abs(value - mean) > 2 * deviation).length;
+}
+
 // Whether the difference is large enough that it probably isn't random
 function isSignificant(houseEffect) {
     return houseEffect.margin !== null && Math.abs(houseEffect.value) > houseEffect.margin;
@@ -219,6 +226,6 @@ function getDrift(polls, party, differences, bandwidth = 60 * DAY) {
 if (typeof module !== "undefined") { // Only for the tests
     module.exports = {
         DAY, statsOptions, getMean, getMedian, getPollWeight, estimateTrend, getDifferences, getHouseEffect,
-        isSignificant, getSpread, getDrift
+        isSignificant, countOutliers, getSpread, getDrift
     };
 }
