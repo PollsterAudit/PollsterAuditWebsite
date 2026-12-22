@@ -1,0 +1,36 @@
+<!-- Needs to be before any stylesheets, otherwise the page gets drawn in white before switching to dark -->
+<style>
+    html { background-color: #fff; color-scheme: light; }
+    html[data-bs-theme="dark"] { background-color: #212529; color-scheme: dark; }
+</style>
+<script>
+    // Theme (dark/light)
+    let theme = getTheme();
+
+    function getTheme() {
+        return localStorage.getItem("theme") ||
+            (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    }
+    function saveTheme(theme) {
+        localStorage.setItem("theme", theme);
+    }
+    function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.setAttribute('data-bs-theme', theme)
+    }
+    applyTheme(theme);
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const themeToggler = document.getElementById("theme-toggle");
+        themeToggler.addEventListener("click", function(){
+            // Only animate when changing the theme, otherwise every page would start by fading in from white
+            document.documentElement.classList.add("theme-transition");
+            setTimeout(() => document.documentElement.classList.remove("theme-transition"), 300);
+
+            const newTheme = theme === "light" ? "dark" : "light";
+            applyTheme(newTheme);
+            saveTheme(newTheme);
+            theme = newTheme;
+        }, false);
+    });
+</script>
