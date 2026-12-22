@@ -41,25 +41,18 @@ scripts: # Loaded before main.js
             </div>
         </div>
 
-        <section class="mb-5">
-            <h4>{% t 'sections.houseEffects' %}</h4>
-            <p>{% t 'sections.houseEffectsText' %}</p>
-            <div class="table-responsive">
-                <table id="houseEffectTable" class="heatmap"></table>
-            </div>
-            <p id="excludedFirms" class="small text-secondary"></p>
-        </section>
+        <p>{% t 'selectHint' %} <span id="excludedFirms" class="text-secondary"></span></p>
 
         <div class="row">
-            <section class="col-lg-6 mb-5">
+            <section class="col-lg mb-5">
                 <h4 data-text="partyTitle"></h4>
                 <p data-text="partyText"></p>
                 <div class="chart-wrapper"><canvas id="partyChart"></canvas></div>
             </section>
-            <section class="col-lg-6 mb-5">
-                <h4 data-text="leadTitle"></h4>
-                <p data-text="leadText"></p>
-                <div class="chart-wrapper"><canvas id="leadChart"></canvas></div>
+            <section id="methodSection" class="col-lg-6 mb-5">
+                <h4>{% t 'sections.methods' %}</h4>
+                <p>{% t 'sections.methodsText' %}</p>
+                <div class="chart-wrapper" style="height: 360px"><canvas id="methodChart"></canvas></div>
             </section>
         </div>
 
@@ -67,6 +60,22 @@ scripts: # Loaded before main.js
             <h4>{% t 'sections.drift' %}</h4>
             <p data-text="driftText"></p>
             <div class="chart-wrapper" style="height: 420px"><canvas id="driftChart"></canvas></div>
+        </section>
+
+        <section class="mb-5">
+            <h4>{% t 'sections.timeline' %}</h4>
+            <p>{% t 'sections.timelineText' %}</p>
+            <div class="chart-wrapper"><canvas id="timelineChart"></canvas></div>
+        </section>
+
+        <h3 class="border-top pt-4 mb-3">{% t 'sections.numbers' %}</h3>
+
+        <section class="mb-5">
+            <h4>{% t 'sections.houseEffects' %}</h4>
+            <p>{% t 'sections.houseEffectsText' %}</p>
+            <div class="table-responsive">
+                <table id="houseEffectTable" class="heatmap"></table>
+            </div>
         </section>
 
         <section class="mb-5">
@@ -78,10 +87,10 @@ scripts: # Loaded before main.js
         </section>
 
         <div class="row">
-            <section id="methodSection" class="col-lg-6 mb-5">
-                <h4>{% t 'sections.methods' %}</h4>
-                <p>{% t 'sections.methodsText' %}</p>
-                <div class="chart-wrapper" style="height: 360px"><canvas id="methodChart"></canvas></div>
+            <section class="col-lg mb-5">
+                <h4 data-text="leadTitle"></h4>
+                <p data-text="leadText"></p>
+                <div class="chart-wrapper"><canvas id="leadChart"></canvas></div>
             </section>
             <section id="spreadSection" class="col-lg-6 mb-5">
                 <h4>{% t 'sections.spread' %}</h4>
@@ -89,12 +98,6 @@ scripts: # Loaded before main.js
                 <div class="chart-wrapper"><canvas id="spreadChart"></canvas></div>
             </section>
         </div>
-
-        <section class="mb-5">
-            <h4>{% t 'sections.timeline' %}</h4>
-            <p>{% t 'sections.timelineText' %}</p>
-            <div class="chart-wrapper"><canvas id="timelineChart"></canvas></div>
-        </section>
 
         <p class="text-center"><a href="{{ site.url }}/{{ page.language }}/{% t 'simulator.slug' %}/">{% t 'general.trySimulator' %}</a></p>
     </div>

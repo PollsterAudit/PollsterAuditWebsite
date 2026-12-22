@@ -268,7 +268,7 @@
     "party": "Parti",
     "sections": {
       "houseEffects": "Effets maison",
-      "houseEffectsText": "À quel point chaque firme place un parti plus haut ou plus bas que les autres firmes qui sondaient au même moment. L’orange est plus haut, le turquoise est plus bas. Seules les différences plus grandes que leur marge sont colorées, les autres pourraient facilement être dues au hasard. Sélectionnez une firme pour la mettre en évidence dans tous les graphiques.",
+      "houseEffectsText": "À quel point chaque firme place un parti plus haut ou plus bas que les autres firmes qui sondaient au même moment. L’orange est plus haut, le turquoise est plus bas. Seules les différences plus grandes que leur marge sont colorées, les autres pourraient facilement être dues au hasard.",
       "drift": "Évolution dans le temps",
       "agreement": "Quelles firmes sont d’accord entre elles",
       "agreementText": "L’écart moyen entre les effets maison de deux firmes, en points. Une couleur plus forte veut dire qu’elles sont plus éloignées. Les firmes avec un petit écart penchent du même côté, ce qui ne veut pas dire qu’elles ont raison.",
@@ -277,7 +277,8 @@
       "spread": "Dispersion",
       "spreadText": "À quel point les résultats d’une firme varient, par rapport à ce qu’on attend d’un échantillon aléatoire. La ligne à 1× est exactement ce qui est attendu. Être un peu plus haut est normal, alors qu’être bien en dessous peut indiquer que les résultats sont ajustés pour ressembler à ceux des autres.",
       "timeline": "Qui sonde, et quand",
-      "timelineText": "Chaque point est un sondage, et les plus gros ont interrogé plus de personnes."
+      "timelineText": "Chaque point est un sondage, et les plus gros ont interrogé plus de personnes.",
+      "numbers": "Les chiffres"
     },
     "charts": {
       "polls": "Sondages",
@@ -305,7 +306,8 @@
         "ivr": "RVI",
         "online": "En ligne"
       }
-    }
+    },
+    "selectHint": "Sélectionnez une firme pour la mettre en évidence dans tous les graphiques."
   },
   "simulator": {
     "slug": "simulateur",

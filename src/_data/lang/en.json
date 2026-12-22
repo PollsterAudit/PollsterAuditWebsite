@@ -268,7 +268,7 @@
     "party": "Party",
     "sections": {
       "houseEffects": "House effects",
-      "houseEffectsText": "How much higher or lower each firm shows a party, compared with the other firms polling at the same time. Orange is higher, teal is lower. Only differences that are larger than their margin are coloured, the rest could easily be random. Select a firm to highlight it in every graph.",
+      "houseEffectsText": "How much higher or lower each firm shows a party, compared with the other firms polling at the same time. Orange is higher, teal is lower. Only differences that are larger than their margin are coloured, the rest could easily be random.",
       "drift": "Changes over time",
       "agreement": "Which firms agree with each other",
       "agreementText": "The average gap between the house effects of two firms, in points. A stronger colour means that they’re further apart. Firms with a small gap lean the same way, which doesn’t mean that they’re right.",
@@ -277,7 +277,8 @@
       "spread": "Spread",
       "spreadText": "How much the results of a firm vary, compared with what you’d expect from asking a random sample of people. The line at 1× is exactly what’s expected. Being a bit higher is normal, while being far below it can be a sign that results are being adjusted to look like everyone else’s.",
       "timeline": "Who’s polling, and when",
-      "timelineText": "Every dot is a poll, and larger dots asked more people."
+      "timelineText": "Every dot is a poll, and larger dots asked more people.",
+      "numbers": "The numbers"
     },
     "charts": {
       "polls": "Polls",
@@ -305,7 +306,8 @@
         "ivr": "IVR",
         "online": "Online"
       }
-    }
+    },
+    "selectHint": "Select a firm to highlight it in every graph."
   },
   "simulator": {
     "slug": "simulator",
