@@ -124,7 +124,140 @@
     "title": "FAQs",
     "description": "Answers to frequently asked questions about Pollster Audit and Canadian opinion polling.",
     "frequentlyAskedQuestions": "Frequently Asked Questions",
-    "comingSoon": "Coming Soon"
+    "groups": [
+      {
+        "title": "About the website",
+        "questions": [
+          {
+            "id": "what",
+            "q": "What is Pollster Audit?",
+            "a": [
+              "A website that keeps track of Canadian federal opinion polls, and compares the firms that make them. The goal is to hold pollsters accountable using statistics that anyone can check. You can read more about why it was created on the <a href='%about%'>about page</a>."
+            ]
+          },
+          {
+            "id": "source",
+            "q": "Where do the polls come from?",
+            "a": [
+              "From the tables of federal polls on Wikipedia, which our API reads every hour. The <a href='%methodology%#data'>methodology</a> explains what we do with them."
+            ]
+          },
+          {
+            "id": "missing",
+            "q": "A poll is missing or has the wrong numbers. What should I do?",
+            "a": [
+              "New polls can take a while to show up, since they need to be added to Wikipedia first. If it’s on Wikipedia but not here, or the numbers are different, please <a href='https://github.com/PollsterAudit/PollsterAuditApi/issues' target='_blank'>report it</a>."
+            ]
+          },
+          {
+            "id": "provincial",
+            "q": "Do you have provincial polls?",
+            "a": [
+              "Not yet. We only have federal voting intentions for now, although provincial polls are something we’d like to add."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Understanding the graphs",
+        "questions": [
+          {
+            "id": "dots",
+            "q": "What do the dots and lines on the homepage mean?",
+            "a": [
+              "Every dot is the result of a party in one poll. The lines are the trend you get by combining all of them. If you highlight a firm, its own results are connected with a brighter line, so that you can see how they compare with everyone else."
+            ]
+          },
+          {
+            "id": "dash",
+            "q": "Why do some results show “—”?",
+            "a": [
+              "Because there isn’t enough information. Either the firm never published a result for that party, or it doesn’t have enough polls in the dates you selected. It doesn’t mean 0%."
+            ]
+          },
+          {
+            "id": "zoom",
+            "q": "How do I zoom in?",
+            "a": [
+              "Drag across a graph that has dates to zoom in, or pinch it on a phone. Hold Ctrl while dragging to move left and right. The red button at the top of the page resets the dates."
+            ]
+          },
+          {
+            "id": "share",
+            "q": "Can I share what I’m looking at?",
+            "a": [
+              "Yes, just copy the link. It includes the dates and the firm you selected."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Comparing pollsters",
+        "questions": [
+          {
+            "id": "house-effect",
+            "q": "What’s a house effect?",
+            "a": [
+              "How much higher or lower a firm usually shows a party, compared with the other firms polling at the same time. The <a href='%methodology%#house-effect'>methodology</a> explains how we calculate it, and you can compare every firm on the <a href='%deep_dive%'>deep dive</a> page."
+            ]
+          },
+          {
+            "id": "dishonest",
+            "q": "Does a house effect mean that a firm is dishonest?",
+            "a": [
+              "No. Honest firms can get different results because of how they contact people, word their questions, or weight their results. It’s a reason to ask questions, not proof of anything."
+            ]
+          },
+          {
+            "id": "ranking",
+            "q": "Why don’t you rank pollsters by how accurate they were on election day?",
+            "a": [
+              "Because it only tells you about their last polls. A firm could publish skewed polls for months, then accurate ones right before the election, and still end up at the top of the ranking. You can try it yourself in the <a href='%simulator%'>simulator</a>."
+            ]
+          },
+          {
+            "id": "bandwagon",
+            "q": "Why does it matter if a poll is wrong?",
+            "a": [
+              "Polls influence what gets covered in the news, who people think can win, and whether they bother to vote. Some people also prefer to vote for whoever is ahead, which is known as the bandwagon effect. The <a href='%simulator%'>simulator</a> shows how that could affect an election."
+            ]
+          },
+          {
+            "id": "margin",
+            "q": "What’s a margin of error?",
+            "a": [
+              "Polls only ask some people, so their results are never exact. A poll that shows a party at 40% with a margin of error of 3 points means that the actual number is probably between 37% and 43%. It only covers the error from asking a sample of people. A poll can still be wrong for other reasons, like who agrees to answer."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Getting involved",
+        "questions": [
+          {
+            "id": "open-source",
+            "q": "Is it open source?",
+            "a": [
+              "Yes, both the <a href='https://github.com/PollsterAudit/PollsterAuditWebsite' target='_blank'>website</a> and the <a href='https://github.com/PollsterAudit/PollsterAuditApi' target='_blank'>API</a> are. The API is public, so you can also use the data for your own projects."
+            ]
+          },
+          {
+            "id": "help",
+            "q": "How can I help?",
+            "a": [
+              "You can report mistakes, improve the translations, or <a href='https://github.com/PollsterAudit/PollsterAuditWebsite/blob/main/CONTRIBUTING.md' target='_blank'>contribute code</a>. Donations go through <a href='%opencollective%' target='_blank'>Open Collective</a>, where anyone can see how the money is spent."
+            ]
+          },
+          {
+            "id": "contact",
+            "q": "How do I contact you?",
+            "a": [
+              "Send an email to <a href='mailto:%email%'>%email%</a>, or join us on <a href='%discord%' target='_blank'>Discord</a>."
+            ]
+          }
+        ]
+      }
+    ]
   },
   "deep_dive": {
     "slug": "deep-dive",

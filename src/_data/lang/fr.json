@@ -124,7 +124,140 @@
     "title": "FAQs",
     "description": "Réponses aux questions fréquentes sur Audit des Sondages et les sondages d’opinion canadiens.",
     "frequentlyAskedQuestions": "Questions fréquemment posées",
-    "comingSoon": "À venir"
+    "groups": [
+      {
+        "title": "À propos du site",
+        "questions": [
+          {
+            "id": "what",
+            "q": "Qu’est-ce qu’Audit des Sondages?",
+            "a": [
+              "Un site qui suit les sondages d’opinion fédéraux canadiens et compare les firmes qui les réalisent. Le but est de tenir les sondeurs responsables à l’aide de statistiques que tout le monde peut vérifier. La page <a href='%about%'>À propos</a> explique pourquoi il a été créé."
+            ]
+          },
+          {
+            "id": "source",
+            "q": "D’où viennent les sondages?",
+            "a": [
+              "Des tableaux de sondages fédéraux sur Wikipédia, que notre API lit toutes les heures. La <a href='%methodology%#data'>méthodologie</a> explique ce que nous en faisons."
+            ]
+          },
+          {
+            "id": "missing",
+            "q": "Un sondage est manquant ou contient de mauvais chiffres. Que faire?",
+            "a": [
+              "Les nouveaux sondages peuvent prendre un certain temps à apparaître, puisqu’ils doivent d’abord être ajoutés à Wikipédia. S’il est sur Wikipédia mais pas ici, ou si les chiffres sont différents, veuillez <a href='https://github.com/PollsterAudit/PollsterAuditApi/issues' target='_blank'>le signaler</a>."
+            ]
+          },
+          {
+            "id": "provincial",
+            "q": "Avez-vous des sondages provinciaux?",
+            "a": [
+              "Pas encore. Nous avons seulement les intentions de vote fédérales pour l’instant, mais nous aimerions ajouter les sondages provinciaux."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Comprendre les graphiques",
+        "questions": [
+          {
+            "id": "dots",
+            "q": "Que veulent dire les points et les lignes de la page d’accueil?",
+            "a": [
+              "Chaque point est le résultat d’un parti dans un sondage. Les lignes montrent la tendance obtenue en les combinant tous. Si vous surlignez une firme, ses propres résultats sont reliés par une ligne plus vive, pour que vous puissiez les comparer aux autres."
+            ]
+          },
+          {
+            "id": "dash",
+            "q": "Pourquoi certains résultats affichent-ils « — »?",
+            "a": [
+              "Parce qu’il n’y a pas assez d’information. Soit la firme n’a jamais publié de résultat pour ce parti, soit elle n’a pas assez de sondages dans les dates sélectionnées. Cela ne veut pas dire 0 %."
+            ]
+          },
+          {
+            "id": "zoom",
+            "q": "Comment zoomer?",
+            "a": [
+              "Glissez sur un graphique qui montre des dates pour zoomer, ou pincez-le sur un téléphone. Maintenez Ctrl en glissant pour vous déplacer de gauche à droite. Le bouton rouge en haut de la page réinitialise les dates."
+            ]
+          },
+          {
+            "id": "share",
+            "q": "Puis-je partager ce que je regarde?",
+            "a": [
+              "Oui, il suffit de copier le lien. Il contient les dates et la firme que vous avez sélectionnées."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Comparer les sondeurs",
+        "questions": [
+          {
+            "id": "house-effect",
+            "q": "Qu’est-ce qu’un effet maison?",
+            "a": [
+              "À quel point une firme place habituellement un parti plus haut ou plus bas que les autres firmes qui sondaient au même moment. La <a href='%methodology%#house-effect'>méthodologie</a> explique comment nous le calculons, et vous pouvez comparer toutes les firmes sur la page <a href='%deep_dive%'>Plongée profonde</a>."
+            ]
+          },
+          {
+            "id": "dishonest",
+            "q": "Un effet maison veut-il dire qu’une firme est malhonnête?",
+            "a": [
+              "Non. Des firmes honnêtes peuvent obtenir des résultats différents à cause de leur façon de joindre les gens, de formuler leurs questions ou de pondérer leurs résultats. C’est une raison de poser des questions, pas une preuve."
+            ]
+          },
+          {
+            "id": "ranking",
+            "q": "Pourquoi ne classez-vous pas les sondeurs selon leur exactitude le jour de l’élection?",
+            "a": [
+              "Parce que cela ne concerne que leurs derniers sondages. Une firme pourrait publier des sondages faussés pendant des mois, puis des sondages justes tout juste avant l’élection, et finir quand même en tête du classement. Vous pouvez l’essayer vous-même dans le <a href='%simulator%'>simulateur</a>."
+            ]
+          },
+          {
+            "id": "bandwagon",
+            "q": "Pourquoi est-ce important si un sondage est faux?",
+            "a": [
+              "Les sondages influencent ce dont parlent les médias, qui semble pouvoir gagner et si les gens prennent la peine de voter. Certaines personnes préfèrent aussi voter pour le parti en tête, ce qu’on appelle l’effet d’entraînement. Le <a href='%simulator%'>simulateur</a> montre comment cela pourrait influencer une élection."
+            ]
+          },
+          {
+            "id": "margin",
+            "q": "Qu’est-ce qu’une marge d’erreur?",
+            "a": [
+              "Les sondages interrogent seulement une partie des gens, donc leurs résultats ne sont jamais exacts. Un sondage qui place un parti à 40 % avec une marge d’erreur de 3 points veut dire que le vrai chiffre se situe probablement entre 37 % et 43 %. Elle couvre seulement l’erreur due à l’échantillon. Un sondage peut quand même se tromper pour d’autres raisons, comme le type de personnes qui acceptent de répondre."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Participer",
+        "questions": [
+          {
+            "id": "open-source",
+            "q": "Le code est-il ouvert?",
+            "a": [
+              "Oui, celui du <a href='https://github.com/PollsterAudit/PollsterAuditWebsite' target='_blank'>site</a> et de l’<a href='https://github.com/PollsterAudit/PollsterAuditApi' target='_blank'>API</a>. L’API est publique, vous pouvez donc aussi utiliser les données pour vos propres projets."
+            ]
+          },
+          {
+            "id": "help",
+            "q": "Comment puis-je aider?",
+            "a": [
+              "Vous pouvez signaler des erreurs, améliorer les traductions ou <a href='https://github.com/PollsterAudit/PollsterAuditWebsite/blob/main/CONTRIBUTING.md' target='_blank'>contribuer au code</a>. Les dons passent par <a href='%opencollective%' target='_blank'>Open Collective</a>, où tout le monde peut voir comment l’argent est dépensé."
+            ]
+          },
+          {
+            "id": "contact",
+            "q": "Comment vous joindre?",
+            "a": [
+              "Envoyez un courriel à <a href='mailto:%email%'>%email%</a>, ou rejoignez-nous sur <a href='%discord%' target='_blank'>Discord</a>."
+            ]
+          }
+        ]
+      }
+    ]
   },
   "deep_dive": {
     "slug": "plongee-profonde",

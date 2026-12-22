@@ -7,9 +7,45 @@ languages:
 ---
 {% include top.html %}
 
-<div class="container text-center">
-    <h3>{% t 'frequentlyAskedQuestions' %}</h3>
-    <p>{% t 'comingSoon' %}</p>
+{% assign text = site.data.lang[page.language] %}
+{% assign base = site.url | append: "/" | append: page.language | append: "/" %}
+{% capture about %}{{ base }}{{ text.about.slug }}/{% endcapture %}
+{% capture methodology %}{{ base }}{{ text.methodology.slug }}/{% endcapture %}
+{% capture deep_dive %}{{ base }}{{ text.deep_dive.slug }}/{% endcapture %}
+{% capture simulator %}{{ base }}{{ text.simulator.slug }}/{% endcapture %}
+{% capture opencollective %}https://opencollective.com/{{ site.opencollective }}{% endcapture %}
+{% capture discord %}https://discord.gg/{{ site.discord_invite }}{% endcapture %}
+<div class="container text-page">
+    <h3 class="mb-4">{% t 'frequentlyAskedQuestions' %}</h3>
+
+    {% for group in text.faq.groups %}
+    <section class="mb-4">
+        <h4>{{ group.title }}</h4>
+        {% for question in group.questions %}
+        <details id="{{ question.id }}" class="border-bottom py-2">
+            <summary>{{ question.q }}</summary>
+            {% for paragraph in question.a %}
+            <p class="mt-2 mb-1">{{ paragraph
+                | replace: "%about%", about
+                | replace: "%methodology%", methodology
+                | replace: "%deep_dive%", deep_dive
+                | replace: "%simulator%", simulator
+                | replace: "%opencollective%", opencollective
+                | replace: "%discord%", discord
+                | replace: "%email%", site.email }}</p>
+            {% endfor %}
+        </details>
+        {% endfor %}
+    </section>
+    {% endfor %}
 </div>
 
+<script>
+    // Open the question when following a link to it
+    function openLinkedQuestion() {
+        document.getElementById(location.hash.substring(1))?.setAttribute("open", "");
+    }
+    openLinkedQuestion();
+    window.addEventListener("hashchange", openLinkedQuestion);
+</script>
 {% include footer.html %}
