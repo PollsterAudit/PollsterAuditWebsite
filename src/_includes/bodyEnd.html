@@ -2,8 +2,10 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 
 <!-- Chart.js from CDN -->
-{% if page.processApi %}
+{% if page.processApi or page.usesCharts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8"></script>
+{% endif %}
+{% if page.processApi %}
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@sgratzl/chartjs-chart-boxplot@4.4.4/build/index.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script> <!-- Used by the zoom plugin for panning & pinching -->
@@ -11,10 +13,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-regression-trendline@1.4.0/dist/chartjs-plugin-regression-trendline.min.js"></script>
 {% endif %}
 <script src="{{ site.url }}/{{ page.language }}/assets/lang.js"></script>
-{% if page.processApi %}
-<script src="{{ site.url }}/assets/stats.js"></script>
-{% endif %}
-{% if page.subset == 'deep_dive' %}
-<script src="{{ site.url }}/assets/deepDive.js"></script> <!-- Needs to be before main.js, which starts drawing it -->
-{% endif %}
+{% for script in page.scripts %}
+<script src="{{ site.url }}/assets/{{ script }}.js"></script>
+{% endfor %}
 <script src="{{ site.url }}/assets/main.js"></script>

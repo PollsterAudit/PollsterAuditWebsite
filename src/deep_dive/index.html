@@ -5,6 +5,10 @@ languages:
 - en
 - fr
 processApi: true
+scripts: # Loaded before main.js
+  - stats
+  - charts
+  - deepDive # Needs to be last
 ---
 {% include top.html %}
 

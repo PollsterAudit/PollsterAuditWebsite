@@ -1,87 +1,15 @@
-// Draws the deep dive page. Uses the data from main.js, and the statistics from stats.js
+// Draws the deep dive page. Uses the data from main.js, the statistics from stats.js, and charts.js
 
 const minDriftPolls = 5;
 const minMethodFirms = 2; // Otherwise it would only be the house effect of a single firm
 const maxMatrixFirms = 15; // Any more than this isn't readable
-const deepDiveCharts = {};
 
 let selectedParty = null;
 
 //region helpers
-function getInk() {
-    return theme === "dark" ?
-        { text: "#dee2e6", muted: "#adb5bd", grid: "#FFFFFF22", zero: "#FFFFFF99", surface: "#212529", dim: "#ADB5BD55" } :
-        { text: "#212529", muted: "#6c757d", grid: "#0000001A", zero: "#00000099", surface: "#ffffff", dim: "#6C757D55" };
-}
-
-// These can't be red or blue, since those would be seen as a party
-function getDeepDiveColors() {
-    return theme === "dark" ?
-        { above: "217, 131, 36", below: "31, 163, 150", accent: "#338ced", methods: ["#338ced", "#e76624", "#00a888"] } :
-        { above: "184, 101, 10", below: "0, 145, 127", accent: "#257de0", methods: ["#257de0", "#f47230", "#00b894"] };
-}
-
-function formatNumber(value, digits = 1) {
-    return value.toLocaleString(lang_site_locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
-}
-
-function formatDifference(value) {
-    const rounded = Math.round(value * 10) / 10;
-    return (rounded > 0 ? "+" : rounded < 0 ? "−" : "") + formatNumber(Math.abs(rounded));
-}
-
-function formatHouseEffect(houseEffect) {
-    if (houseEffect.value === null) {
-        return "—";
-    }
-    return formatDifference(houseEffect.value) +
-        (houseEffect.margin === null ? "" : ` ±${formatNumber(houseEffect.margin)}`);
-}
-
-function fillText(text, values) {
-    return text.replace(/{(\w+)}/g, (match, key) => values[key] ?? match);
-}
-
-function createElement(tag, { text, className, title } = {}, children = []) {
-    const element = document.createElement(tag);
-    if (text !== undefined) {
-        element.textContent = text;
-    }
-    if (className) {
-        element.className = className;
-    }
-    if (title) {
-        element.title = title;
-    }
-    element.append(...children);
-    return element;
-}
-
-// Creates the chart, or updates it if it already exists
-function drawChart(id, config, height = null) {
-    const canvas = document.getElementById(id);
-    if (height !== null) {
-        canvas.parentElement.style.height = `${height}px`;
-    }
-    config.options = {
-        responsive: true,
-        maintainAspectRatio: false,
-        locale: lang_site_locale,
-        ...config.options
-    };
-    const chart = deepDiveCharts[id];
-    if (chart === undefined) {
-        deepDiveCharts[id] = new Chart(canvas.getContext("2d"), config);
-    } else {
-        chart.data = config.data;
-        chart.options = config.options;
-        chart.update('none');
-    }
-}
-
 // Charts that have a date axis, so that they follow the date range
 function getDeepDiveTimeCharts() {
-    return ["driftChart", "timelineChart"].filter(id => id in deepDiveCharts).map(id => deepDiveCharts[id]);
+    return ["driftChart", "timelineChart"].filter(id => id in charts).map(id => charts[id]);
 }
 
 function getTimeScale(ink) {
@@ -91,29 +19,6 @@ function getTimeScale(ink) {
         max: dateRange.max(),
         ticks: { color: ink.muted, maxRotation: 0, autoSkipPadding: 16 },
         grid: { color: ink.grid }
-    };
-}
-
-function getDifferenceScale(ink, title) {
-    return {
-        title: { display: true, text: title, color: ink.muted },
-        ticks: { color: ink.muted, callback: value => formatDifference(value) },
-        grid: { color: context => context.tick?.value === 0 ? ink.zero : ink.grid }
-    };
-}
-
-// Shows the name of the selected firm in bold
-function getFirmScale(ink, firms, selectedFirm) {
-    return {
-        type: "category",
-        labels: firms,
-        offset: true,
-        ticks: {
-            autoSkip: false,
-            color: context => firms[context.index] === selectedFirm ? ink.text : ink.muted,
-            font: context => ({ weight: firms[context.index] === selectedFirm ? "bold" : "normal" })
-        },
-        grid: { display: false }
     };
 }
 //endregion
@@ -170,7 +75,7 @@ function getFirmStatistics(data, parties, differences, leadingParties) {
 
 //region charts
 function drawHouseEffectTable(firms, parties, leadingParties, selectedFirm) {
-    const colors = getDeepDiveColors();
+    const colors = getChartColors();
     const createCell = houseEffect => {
         if (houseEffect.value === null) {
             return createElement("td", { text: "—", className: "text-secondary" });
@@ -344,7 +249,7 @@ function drawAgreementTable(firms, parties, selectedFirm) {
         .filter(firm => parties.filter(party => firm.houseEffects[party].value !== null).length >= 3);
     const gaps = shown.map(a => shown.map(b => a === b ? null : getFirmGap(a, b, parties)));
     const largest = Math.max(...gaps.flat().filter(hasValue), 1);
-    const accent = getDeepDiveColors().accent;
+    const accent = getChartColors().accent;
 
     const headers = shown.map(firm => {
         const header = createElement("th", { className: "vertical-header" }, [createElement("span", { text: firm.name })]);
@@ -378,7 +283,7 @@ function drawAgreementTable(firms, parties, selectedFirm) {
 // Every firm counts the same, otherwise this would mostly show the house effect of the firm with the most polls
 function drawMethodChart(data, parties, differences) {
     const ink = getInk();
-    const colors = getDeepDiveColors().methods;
+    const colors = getChartColors().methods;
     const methods = ["phone", "ivr", "online"].map((method, i) => {
         const polls = data.filter(poll => getPollingMethod(poll) === method);
         const names = [...new Set(polls.map(poll => poll.PollingFirm))];
@@ -429,7 +334,7 @@ function drawMethodChart(data, parties, differences) {
 
 function drawSpreadChart(firms, selectedFirm) {
     const ink = getInk();
-    const accent = getDeepDiveColors().accent;
+    const accent = getChartColors().accent;
     const rows = firms.filter(firm => firm.spread.ratio !== null).sort((a, b) => b.spread.ratio - a.spread.ratio);
     const names = rows.map(row => row.name);
     document.getElementById("spreadSection").classList.toggle("d-none", rows.length === 0);
@@ -474,7 +379,7 @@ function drawSpreadChart(firms, selectedFirm) {
 
 function drawTimelineChart(loadedData, firms, selectedFirm) {
     const ink = getInk();
-    const accent = getDeepDiveColors().accent;
+    const accent = getChartColors().accent;
     const names = firms.map(firm => firm.name);
     const polls = loadedData.filter(poll => names.includes(poll.PollingFirm)).sort((a, b) => a.date - b.date);
     const isSelected = polls.map(poll => poll.PollingFirm === selectedFirm);
