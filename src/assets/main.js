@@ -62,26 +62,41 @@ const zoomOptions = {
 //endregion
 
 //region api
+function showLoadingSpinner() {
+    document.getElementById("loading-spinner")?.style.setProperty("display", "block");
+    hideLoadingError();
+}
+
+function hideLoadingSpinner() {
+    document.getElementById("loading-spinner")?.style.setProperty("display", "none");
+}
+
+function hideLoadingError() {
+    document.getElementById("loading-error")?.classList.add("d-none");
+}
+
+function showLoadingError(error) {
+    console.error('Error:', error);
+    document.getElementById("loading-error")?.classList.remove("d-none");
+}
+
 function loadApi(callback) {
     const currentTime = new Date().getTime();
     // Update every 15 minutes, api only updates every hour anyway
     if (apiIndex == null || lastApiLoad < currentTime - 900000) {
         currentDownloadingTasks++;
         lastApiLoad = currentTime;
-        const loadingSpinner = document.getElementById("loading-spinner");
-        if (loadingSpinner !== null) {
-            loadingSpinner.style.display = "block";
-        }
+        showLoadingSpinner();
         fetch('https://api.pollsteraudit.ca/v1/index.json')
             .then(response => response.json())
             .then(data => {
                 currentDownloadingTasks--;
                 apiIndex = data;
                 callback();
-            })
-            .catch(error => {
+            }, error => {
                 currentDownloadingTasks--;
-                console.error('Error:', error)
+                hideLoadingSpinner();
+                showLoadingError(error);
             });
     }
 }
@@ -105,34 +120,31 @@ function getApiTimeRange(from, to) {
                 }
                 const periodRange = period["range"];
                 if (periodRange[1] >= from && periodRange[0] <= to) { // period.to >= from && period.from <= to
-                    const loadingSpinner = document.getElementById("loading-spinner");
-                    if (loadingSpinner !== null) {
-                        loadingSpinner.style.display = "block";
-                    }
+                    showLoadingSpinner();
                     awaitingDownload = true;
                     currentDownloadingTasks++;
                     fetch(period["url"])
                         .then(response => response.json())
                         .then(data => {
-                            currentDownloadingTasks--;
                             period["downloaded"] = true; // fast ignore
                             if (!(yearName in apiAccess)) {
                                 apiAccess[yearName] = {};
                             }
                             apiAccess[yearName][periodName] = data;
+                        })
+                        .catch(showLoadingError)
+                        .then(() => { // Even if it failed, we still want to show everything else that did load
+                            currentDownloadingTasks--;
                             if (currentDownloadingTasks === 0) {
                                 updateCharts();
                             }
-                        })
-                        .catch(error => {
-                            currentDownloadingTasks--;
-                            console.error('Error:', error)
                         });
                 }
             }
         }
     }
     if (!awaitingDownload) {
+        hideLoadingError(); // Everything in this range is already loaded
         updateCharts();
     }
 }
@@ -488,9 +500,8 @@ function drawBiasAnalysis() {
 
     const overallAverages = computeOverallAverages(data);
     container.innerHTML = ""; // Clear previous content
-    const loadingSpinner = document.getElementById("loading-spinner");
-    if (loadingSpinner !== null) {
-        loadingSpinner.style.display = "none";
+    if (currentDownloadingTasks === 0) {
+        hideLoadingSpinner();
     }
 
     // Sort firms by poll count in descending order

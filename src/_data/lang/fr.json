@@ -7,7 +7,8 @@
     "alternativeLocale": "en_CA"
   },
   "general": {
-    "apply": "Appliquer"
+    "apply": "Appliquer",
+    "loadingError": "Certaines données de sondage n’ont pas pu être chargées. Veuillez réessayer plus tard."
   },
   "page": {
     "home": "Accueil",
