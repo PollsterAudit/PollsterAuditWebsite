@@ -21,15 +21,16 @@ The local website uses the live API, so you don't need to run it yourself.
 
 ## Project structure
 
-| Path                 | Description                                                   |
-|----------------------|---------------------------------------------------------------|
-| `src/*/index.html`   | The pages                                                     |
-| `src/_includes`      | Parts shared by every page, like the navbar & footer          |
-| `src/_data/lang`     | Translations                                                  |
-| `src/assets/main.js` | Loads the data from the API, and draws the charts             |
-| `src/assets/stats.js` | The statistics used to compare polling firms                  |
-| `src/assets/lang.js` | Makes translations available to `main.js`                     |
-| `tests`              | Tests for the statistics, run `node --test tests/*.test.js`   |
+| Path                     | Description                                                 |
+|--------------------------|-------------------------------------------------------------|
+| `src/*/index.html`       | The pages                                                   |
+| `src/_includes`          | Parts shared by every page, like the navbar & footer        |
+| `src/_data/lang`         | Translations                                                |
+| `src/assets/main.js`     | Loads the data from the API, and draws the charts           |
+| `src/assets/stats.js`    | The statistics used to compare polling firms                |
+| `src/assets/deepDive.js` | Draws the graphs on the deep dive page                      |
+| `src/assets/lang.js`     | Makes translations available to `main.js`                   |
+| `tests`                  | Tests for the statistics, run `node --test tests/*.test.js` |
 
 ## Translations
 

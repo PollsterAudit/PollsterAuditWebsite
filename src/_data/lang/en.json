@@ -127,8 +127,50 @@
   "deep_dive": {
     "slug": "deep-dive",
     "title": "Deep Dive",
-    "description": "A detailed look at the statistics of a single Canadian polling firm.",
-    "futurePlans": "This page will allow you to do a much deeper dive into a single pollster's stats"
+    "description": "Compare every Canadian polling firm with each other: how their results differ, how that changes over time, and how much they vary.",
+    "intro": "How do pollsters compare with each other? Every graph uses the dates selected at the top of the page. You can drag across the ones that show dates to zoom in.",
+    "empty": "There aren’t enough polls to compare firms with each other. Try selecting a longer or more recent period.",
+    "party": "Party",
+    "sections": {
+      "houseEffects": "House effects",
+      "houseEffectsText": "How much higher or lower each firm shows a party, compared with the other firms polling at the same time. Orange is higher, teal is lower. Only differences that are larger than their margin are coloured, the rest could easily be random. Select a firm to highlight it in every graph.",
+      "drift": "Changes over time",
+      "agreement": "Which firms agree with each other",
+      "agreementText": "The average gap between the house effects of two firms, in points. A stronger colour means that they’re further apart. Firms with a small gap lean the same way, which doesn’t mean that they’re right.",
+      "methods": "Polling methods",
+      "methodsText": "People who answer a call from a person aren’t the same as those who answer a robocall (IVR) or an online survey. This shows how the firms using each method compare with everyone else. Each firm counts the same. There are only a few firms for each method, so the difference could also come from the firms themselves.",
+      "spread": "Spread",
+      "spreadText": "How much the results of a firm vary, compared with what you’d expect from asking a random sample of people. The line at 1× is exactly what’s expected. Being a bit higher is normal, while being far below it can be a sign that results are being adjusted to look like everyone else’s.",
+      "timeline": "Who’s polling, and when",
+      "timelineText": "Every dot is a poll, and larger dots asked more people."
+    },
+    "charts": {
+      "polls": "Polls",
+      "spread": "Spread",
+      "leadShort": "{first}–{second} lead",
+      "partyTitle": "Which firms show the {party} higher or lower?",
+      "partyText": "Filled dots are larger than their margin. Hollow dots could easily be random.",
+      "driftText": "The house effect of {firm} for the {party}, and each of its polls as a dot. Every other firm is shown in grey. A line that suddenly moves means that the firm started showing something different from everyone else.",
+      "leadTitle": "Who makes the race look different?",
+      "leadText": "How much each firm changes the gap between the {first} and the {second}. On the right, the {first} looks like it’s doing better against the {second} than it does in other polls.",
+      "leadAxis": "← better for the {second}    better for the {first} →",
+      "pointsDifference": "Difference with other firms (points)",
+      "spreadAxis": "Actual variation ÷ expected variation",
+      "singlePoll": "one poll",
+      "pollCount": "{count} polls compared",
+      "firmCount": "firms: {count}",
+      "respondents": "{count} respondents",
+      "significant": "Larger than its margin",
+      "notSignificant": "Could be random",
+      "noMargin": "Not enough polls for a margin",
+      "gap": "{a} and {b} are {gap} points apart on average",
+      "excluded": "Not enough polls to compare: {firms}",
+      "methods": {
+        "phone": "Phone",
+        "ivr": "IVR",
+        "online": "Online"
+      }
+    }
   },
   "methodology": {
     "slug": "methodology",

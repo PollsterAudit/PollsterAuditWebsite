@@ -13,6 +13,9 @@
             <li class="nav-item{% if page.subset == 'bias' %} active{% endif %}">
                 <a class="nav-link" href="{{ site.url }}/{{ page.language }}/{% t 'bias.slug' %}/">{% t 'page.biasAnalysis' %}</a>
             </li>
+            <li class="nav-item{% if page.subset == 'deep_dive' %} active{% endif %}">
+                <a class="nav-link" href="{{ site.url }}/{{ page.language }}/{% t 'deep_dive.slug' %}/">{% t 'page.deepDive' %}</a>
+            </li>
             <li class="nav-item{% if page.subset == 'about' %} active{% endif %}">
                 <a class="nav-link" href="{{ site.url }}/{{ page.language }}/{% t 'about.slug' %}/">{% t 'page.about' %}</a>
             </li>

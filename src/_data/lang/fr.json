@@ -127,8 +127,50 @@
   "deep_dive": {
     "slug": "plongee-profonde",
     "title": "Plongée profonde",
-    "description": "Un regard détaillé sur les statistiques d’une seule firme de sondage canadienne.",
-    "futurePlans": "Cette page vous permettra de plonger beaucoup plus profondément dans les statistiques d'un seul sondeur."
+    "description": "Comparez toutes les firmes de sondage canadiennes entre elles : les différences entre leurs résultats, leur évolution et leur variation.",
+    "intro": "Comment les sondeurs se comparent-ils entre eux? Tous les graphiques utilisent les dates sélectionnées en haut de la page. Vous pouvez glisser sur ceux qui montrent des dates pour zoomer.",
+    "empty": "Il n’y a pas assez de sondages pour comparer les firmes entre elles. Essayez une période plus longue ou plus récente.",
+    "party": "Parti",
+    "sections": {
+      "houseEffects": "Effets maison",
+      "houseEffectsText": "À quel point chaque firme place un parti plus haut ou plus bas que les autres firmes qui sondaient au même moment. L’orange est plus haut, le turquoise est plus bas. Seules les différences plus grandes que leur marge sont colorées, les autres pourraient facilement être dues au hasard. Sélectionnez une firme pour la mettre en évidence dans tous les graphiques.",
+      "drift": "Évolution dans le temps",
+      "agreement": "Quelles firmes sont d’accord entre elles",
+      "agreementText": "L’écart moyen entre les effets maison de deux firmes, en points. Une couleur plus forte veut dire qu’elles sont plus éloignées. Les firmes avec un petit écart penchent du même côté, ce qui ne veut pas dire qu’elles ont raison.",
+      "methods": "Méthodes de sondage",
+      "methodsText": "Les gens qui répondent à l’appel d’une personne ne sont pas les mêmes que ceux qui répondent à un appel automatisé (RVI) ou à un sondage en ligne. Ce graphique compare les firmes de chaque méthode avec toutes les autres. Chaque firme compte autant. Il y a seulement quelques firmes par méthode, donc la différence peut aussi venir des firmes elles-mêmes.",
+      "spread": "Dispersion",
+      "spreadText": "À quel point les résultats d’une firme varient, par rapport à ce qu’on attend d’un échantillon aléatoire. La ligne à 1× est exactement ce qui est attendu. Être un peu plus haut est normal, alors qu’être bien en dessous peut indiquer que les résultats sont ajustés pour ressembler à ceux des autres.",
+      "timeline": "Qui sonde, et quand",
+      "timelineText": "Chaque point est un sondage, et les plus gros ont interrogé plus de personnes."
+    },
+    "charts": {
+      "polls": "Sondages",
+      "spread": "Dispersion",
+      "leadShort": "Avance {first}–{second}",
+      "partyTitle": "Quelles firmes placent le {party} plus haut ou plus bas?",
+      "partyText": "Les points pleins sont plus grands que leur marge. Les points vides pourraient facilement être dus au hasard.",
+      "driftText": "L’effet maison de {firm} pour le {party}, avec chacun de ses sondages comme point. Les autres firmes sont en gris. Une ligne qui bouge soudainement veut dire que la firme a commencé à montrer quelque chose de différent des autres.",
+      "leadTitle": "Qui change l’allure de la course?",
+      "leadText": "À quel point chaque firme change l’écart entre le {first} et le {second}. À droite, le {first} semble mieux faire contre le {second} que dans les autres sondages.",
+      "leadAxis": "← mieux pour le {second}    mieux pour le {first} →",
+      "pointsDifference": "Différence avec les autres firmes (points)",
+      "spreadAxis": "Variation réelle ÷ variation attendue",
+      "singlePoll": "un sondage",
+      "pollCount": "{count} sondages comparés",
+      "firmCount": "firmes : {count}",
+      "respondents": "{count} répondants",
+      "significant": "Plus grand que sa marge",
+      "notSignificant": "Pourrait être dû au hasard",
+      "noMargin": "Pas assez de sondages pour une marge",
+      "gap": "{a} et {b} ont un écart moyen de {gap} points",
+      "excluded": "Pas assez de sondages pour comparer : {firms}",
+      "methods": {
+        "phone": "Téléphone",
+        "ivr": "RVI",
+        "online": "En ligne"
+      }
+    }
   },
   "methodology": {
     "slug": "methodologie",

@@ -7,6 +7,7 @@ languages:
 const lang_site_locale = "{% t 'site.locale' %}".replace("_", "-");
 
 const lang_firm_allFirms = "{% t 'firm.allFirms' %}";
+const lang_firm_firm = "{% t 'firm.firm' %}";
 const lang_firm_pollingFirm = "{% t 'firm.pollingFirm' %}";
 
 const lang_data_party = "{% t 'data.party' %}";

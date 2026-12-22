@@ -14,4 +14,7 @@
 {% if page.processApi %}
 <script src="{{ site.url }}/assets/stats.js"></script>
 {% endif %}
+{% if page.subset == 'deep_dive' %}
+<script src="{{ site.url }}/assets/deepDive.js"></script> <!-- Needs to be before main.js, which starts drawing it -->
+{% endif %}
 <script src="{{ site.url }}/assets/main.js"></script>

@@ -232,7 +232,7 @@ function formatMetric(value, digits) {
 
 // Only some pages compare firms with each other
 function needsComparisons() {
-    return document.getElementById("biasAnalysisContainer") != null;
+    return document.getElementById("biasAnalysisContainer") != null || document.getElementById("deepDive") != null;
 }
 
 /**
@@ -815,12 +815,19 @@ function drawBiasAnalysis() {
     }
 }
 
+function drawComparisons() {
+    drawBiasAnalysis();
+    if (typeof drawDeepDive === "function") { // Only loaded on the deep dive page
+        drawDeepDive();
+    }
+}
+
 function updateCharts(forceRangeUpdate = false) {
     if (generalChart != null) {
         const selectedFirm = document.getElementById('firmSelector').value;
         updateGeneralChartData(selectedFirm);
     }
-    drawBiasAnalysis();
+    drawComparisons();
 
     if (forceRangeUpdate) {
         setRange(startDate, endDate);
@@ -831,8 +838,8 @@ function updateCharts(forceRangeUpdate = false) {
 function drawCharts() {
     // Draw the general polling data chart
     drawGeneralChart();
-    // Draw expanded bias analysis charts for each polling firm
-    drawBiasAnalysis();
+    // Draw the charts which compare polling firms
+    drawComparisons();
 }
 
 function applyZoomScale(graph) {
@@ -846,6 +853,9 @@ function syncChartZoom(ignoredChart = null) {
     const charts = [...firmSections.values()].map(section => section.trendChart);
     if (generalChart != null) {
         charts.push(generalChart);
+    }
+    if (typeof getDeepDiveTimeCharts === "function") {
+        charts.push(...getDeepDiveTimeCharts());
     }
     charts.filter(chart => chart !== ignoredChart).forEach(applyZoomScale);
 }
@@ -868,7 +878,7 @@ function finishGlobalZoom() {
     const needsData = dateRange.min() < dataRange.min() || dateRange.max() > dataRange.max();
     setRange(dateRange.start, dateRange.end, needsData);
     if (!needsData) {
-        drawBiasAnalysis();
+        drawComparisons();
     }
 }
 //endregion
@@ -1257,6 +1267,9 @@ window.addEventListener('DOMContentLoaded', () => {
                 chart.options.scales.y.grid.color = gridColor;
                 chart.update('none');
             });
+            if (typeof drawDeepDive === "function" && apiIndex != null) {
+                drawDeepDive();
+            }
         }, 1);
     }, false);
 

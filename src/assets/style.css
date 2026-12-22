@@ -115,6 +115,41 @@ canvas {
     min-height: 420px;
 }
 
+/* Deep dive */
+.deep-dive-controls { /* Stays visible, so that you can switch firms while looking at any graph */
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: var(--bs-body-bg);
+    border-bottom: 1px solid var(--bs-border-color);
+}
+.chart-wrapper {
+    position: relative;
+}
+.heatmap {
+    font-size: 0.9rem;
+}
+.heatmap th, .heatmap td {
+    padding: 6px;
+    border-color: var(--bs-border-color);
+    white-space: nowrap;
+}
+.heatmap th[scope="row"] {
+    text-align: left;
+    font-weight: normal;
+}
+.heatmap .table-active th, .heatmap .table-active .btn-link {
+    font-weight: bold;
+}
+.vertical-header {
+    height: 9.5rem;
+    vertical-align: bottom;
+}
+.vertical-header span {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+}
+
 /* Pages that are mostly text */
 .text-page {
     max-width: 780px;
