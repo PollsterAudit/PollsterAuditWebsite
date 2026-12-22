@@ -133,19 +133,6 @@ scripts: # Loaded before main.js
             </div>
         </section>
 
-        <div class="row">
-            <section class="col-lg mb-5">
-                <h4 data-text="leadTitle"></h4>
-                <p data-text="leadText"></p>
-                <div class="chart-wrapper"><canvas id="leadChart"></canvas></div>
-            </section>
-            <section id="spreadSection" class="col-lg-6 mb-5">
-                <h4>{% t 'sections.spread' %}</h4>
-                <p>{% t 'sections.spreadText' %}</p>
-                <div class="chart-wrapper"><canvas id="spreadChart"></canvas></div>
-            </section>
-        </div>
-
         <p class="text-center"><a href="{{ site.url }}/{{ page.language }}/{% t 'simulator.slug' %}/">{% t 'general.trySimulator' %}</a></p>
     </div>
 </div>

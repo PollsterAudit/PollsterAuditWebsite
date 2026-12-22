@@ -584,10 +584,9 @@ function drawHouseEffectTable(firms, parties, leadingParties, selectedFirm) {
  * Draws a point for each firm, with a line for its margin. <br>
  * The point is only filled when the difference is larger than its margin.
  */
-function drawIntervalChart(id, rows, getColor, selectedFirm, axisTitle) {
+function drawIntervalChart(id, rows, color, selectedFirm) {
     const ink = getInk();
     rows = rows.filter(row => row.houseEffect.value !== null).sort((a, b) => b.houseEffect.value - a.houseEffect.value);
-    const colors = rows.map(row => getColor(row.houseEffect.value));
     const names = rows.map(row => row.name);
     drawChart(id, {
         type: "bar",
@@ -600,18 +599,18 @@ function drawIntervalChart(id, rows, getColor, selectedFirm, axisTitle) {
                 pointRadius: rows.map(row => row.name === selectedFirm ? 7 : 5),
                 pointHoverRadius: 8,
                 pointBorderWidth: 2,
-                pointBorderColor: colors,
-                pointBackgroundColor: rows.map((row, i) => isSignificant(row.houseEffect) ? colors[i] : ink.surface)
+                pointBorderColor: color,
+                pointBackgroundColor: rows.map(row => isSignificant(row.houseEffect) ? color : ink.surface)
             }, {
                 data: rows.map(({ houseEffect: { value, margin } }) => margin === null ? null : [value - margin, value + margin]),
-                backgroundColor: colors.map(color => color + "88"),
+                backgroundColor: color + "88",
                 barThickness: 3
             }]
         },
         options: {
             indexAxis: "y",
             interaction: { mode: "index", axis: "y", intersect: false },
-            scales: { x: getDifferenceScale(ink, axisTitle), y: getFirmScale(ink, names, selectedFirm) },
+            scales: { x: getDifferenceScale(ink, deepDiveText.pointsDifference), y: getFirmScale(ink, names, selectedFirm) },
             plugins: {
                 legend: { display: false },
                 tooltip: {
@@ -785,51 +784,6 @@ function drawMethodChart(data, parties, differences) {
     });
 }
 
-function drawSpreadChart(firms, selectedFirm) {
-    const ink = getInk();
-    const accent = getChartColors().accent;
-    const rows = firms.filter(firm => firm.spread.ratio !== null).sort((a, b) => b.spread.ratio - a.spread.ratio);
-    const names = rows.map(row => row.name);
-    document.getElementById("spreadSection").classList.toggle("d-none", rows.length === 0);
-    if (rows.length === 0) {
-        return;
-    }
-    drawChart("spreadChart", {
-        type: "bar",
-        data: {
-            labels: names,
-            datasets: [{
-                data: rows.map(row => row.spread.ratio),
-                backgroundColor: names.map(name => name === selectedFirm ? accent : accent + "77"),
-                borderRadius: 4,
-                barThickness: 14
-            }]
-        },
-        options: {
-            indexAxis: "y",
-            interaction: { mode: "index", axis: "y", intersect: false },
-            scales: {
-                x: {
-                    beginAtZero: true,
-                    title: { display: true, text: deepDiveText.spreadAxis, color: ink.muted },
-                    ticks: { color: ink.muted, stepSize: 0.5, callback: value => `${formatNumber(value)}×` },
-                    grid: { color: context => context.tick?.value === 1 ? ink.zero : ink.grid, z: 1 }
-                },
-                y: getFirmScale(ink, names, selectedFirm)
-            },
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    displayColors: false,
-                    callbacks: {
-                        label: item => `${formatNumber(item.parsed.x, 2)}× (${fillText(deepDiveText.pollCount, rows[item.dataIndex].spread)})`
-                    }
-                }
-            }
-        }
-    }, rows.length * 28 + 70);
-}
-
 function drawTimelineChart(loadedData, firms, selectedFirm) {
     const ink = getInk();
     const accent = getChartColors().accent;
@@ -957,17 +911,11 @@ function drawDeepDive() {
     drawHouseEffectTable(firms, parties, leadingParties, selectedFirm);
     drawIntervalChart(
         "partyChart", firms.map(firm => ({ name: firm.name, houseEffect: firm.houseEffects[selectedParty] })),
-        () => getPartyColor(selectedParty), selectedFirm, deepDiveText.pointsDifference
+        getPartyColor(selectedParty), selectedFirm
     );
     drawDriftChart(loadedData, firms, differences, selectedFirm);
-    drawIntervalChart(
-        "leadChart", firms.map(firm => ({ name: firm.name, houseEffect: firm.lead })),
-        value => getPartyColor(leadingParties[value >= 0 ? 0 : 1]), selectedFirm,
-        fillText(deepDiveText.leadAxis, { first: leadingParties[0], second: leadingParties[1] })
-    );
     drawAgreementTable(firms, parties, selectedFirm);
     drawMethodChart(data, parties, differences);
-    drawSpreadChart(firms, selectedFirm);
     drawTimelineChart(loadedData, firms, selectedFirm);
 }
 
