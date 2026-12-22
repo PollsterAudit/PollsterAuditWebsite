@@ -292,6 +292,9 @@ function generateDataset() {
             const headings = period["headings"];
             for (const d of period["data"]) {
                 const date = d[headings.indexOf("Date")];
+                if (date == null) {
+                    continue; // Would be treated as 1970
+                }
                 if (dateRange.min() !== dateRange.max()) { // Not first time
                     if (date < dateRange.min() || date > dateRange.max()) {
                         continue;
