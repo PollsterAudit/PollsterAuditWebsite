@@ -8,7 +8,8 @@
   "general": {
     "apply": "Apply",
     "loadingError": "Some of the polling data could not be loaded. Please try again later.",
-    "howCalculated": "How is this calculated?"
+    "howCalculated": "How is this calculated?",
+    "trySimulator": "See how skewed polls could affect an election"
   },
   "page": {
     "home": "Home",
@@ -19,7 +20,8 @@
     "blog": "Blog",
     "methodology": "Methodology",
     "alerts": "Alerts",
-    "pollTracker": "Poll Tracker"
+    "pollTracker": "Poll Tracker",
+    "simulator": "Simulator"
   },
   "footer": {
     "contactUs": "Contact Us:",
@@ -169,6 +171,109 @@
         "phone": "Phone",
         "ivr": "IVR",
         "online": "Online"
+      }
+    }
+  },
+  "simulator": {
+    "slug": "simulator",
+    "title": "Simulator",
+    "description": "See how skewed polls could change an election through the bandwagon effect, and whether anyone would notice.",
+    "heading": "Could skewed polls change an election?",
+    "intro": "Some people want to vote for whoever looks like they’re winning. This is known as the bandwagon effect. If the polls are skewed, those people end up following a lead that doesn’t exist, which then makes it real.",
+    "disclaimer": "Everything on this page is simulated. The parties, pollsters, and polls are made up. Researchers don’t agree on how strong the bandwagon effect is, and some voters do the opposite by supporting whoever is behind. So its strength is something you choose here, not something we measured.",
+    "newPolls": "New random polls",
+    "reset": "Reset",
+    "controls": [
+      {
+        "id": "skew",
+        "min": 0,
+        "max": 8,
+        "step": 0.5,
+        "label": "Size of the skew",
+        "help": "Points that skewed polls take from Party B and give to Party A. This changes the lead by twice as much."
+      },
+      {
+        "id": "skewedPollsters",
+        "min": 0,
+        "max": 8,
+        "step": 1,
+        "label": "Skewed pollsters",
+        "help": "How many of the 8 pollsters are skewed."
+      },
+      {
+        "id": "bandwagon",
+        "min": 0,
+        "max": 2,
+        "step": 0.1,
+        "label": "Bandwagon effect",
+        "help": "Points that move to the leading party each month, for every 10 points it leads by in the polls."
+      },
+      {
+        "id": "lead",
+        "min": -5,
+        "max": 5,
+        "step": 1,
+        "label": "Actual lead at the start",
+        "help": "Who voters support before seeing any polls."
+      },
+      {
+        "id": "honestDays",
+        "min": 0,
+        "max": 60,
+        "step": 5,
+        "label": "Accurate before the election",
+        "help": "How many days before the election the skewed pollsters start publishing accurate polls. Their last polls then match the results."
+      }
+    ],
+    "results": {
+      "honest": "Result with honest polls",
+      "skewed": "Result with skewed polls",
+      "moved": "Change in the lead"
+    },
+    "sections": {
+      "lead": "What voters see, and what they think",
+      "leadText": "The polls show one lead, while the actual lead is something else. If there’s a bandwagon effect, the actual lead slowly follows the polls. The dashed line is what would’ve happened if every poll was honest.",
+      "runs": "Was it just luck?",
+      "runsText": "Polls have random errors, so a single simulation doesn’t say much. This runs the same election many times, with different errors each time.",
+      "detection": "Would we have noticed?",
+      "detectionText": "These are the same statistics that we use on real polls. They can tell that some pollsters are different, but not which ones are right. When half of the pollsters are skewed, the honest ones look just as unusual. When all of them are, nobody does."
+    },
+    "table": {
+      "pollster": "Pollster",
+      "skewed": "Actually skewed?",
+      "houseEffect": "House effect for Party A",
+      "result": "What we’d see"
+    },
+    "text": {
+      "points": "{count} points",
+      "leads": "Party {party} by {points}",
+      "tie": "Tied",
+      "shownLead": "Lead in the polls",
+      "actualLead": "Actual lead",
+      "honestLead": "Actual lead if every poll was honest",
+      "skewedPoll": "Skewed poll",
+      "honestPoll": "Honest poll",
+      "daysAxis": "Days before the election",
+      "daysBefore": "{count} days before the election",
+      "leadAxis": "Lead of Party A over Party B (points)",
+      "changedWinner": "The skewed polls changed who won.",
+      "sameWinner": "The skewed polls didn’t change who won.",
+      "pollster": "Pollster {number}",
+      "yes": "Yes",
+      "no": "No",
+      "higher": "▲ Higher than the others",
+      "lower": "▼ Lower than the others",
+      "nothing": "Nothing unusual",
+      "detection": "{found} of {skewed} skewed pollsters stand out, and so do {wrong} of {honest} honest ones.",
+      "withSkew": "With skewed polls",
+      "withoutSkew": "With honest polls",
+      "runsAxis": "Simulations",
+      "runs": "Out of {runs} simulations, Party A wins {skewed}% of them with the skewed polls, and {honest}% with honest polls.",
+      "values": {
+        "skew": "{value} points",
+        "skewedPollsters": "{value} of 8",
+        "bandwagon": "{value} points per month",
+        "honestDays": "{value} days"
       }
     }
   },

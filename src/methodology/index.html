@@ -42,6 +42,8 @@ languages:
         {% endfor %}
     </section>
     {% endfor %}
+
+    <p><a href="{{ site.url }}/{{ page.language }}/{% t 'simulator.slug' %}/">{% t 'general.trySimulator' %}</a></p>
 </div>
 
 {% include footer.html %}

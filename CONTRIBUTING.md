@@ -21,16 +21,18 @@ The local website uses the live API, so you don't need to run it yourself.
 
 ## Project structure
 
-| Path                     | Description                                                 |
-|--------------------------|-------------------------------------------------------------|
-| `src/*/index.html`       | The pages                                                   |
-| `src/_includes`          | Parts shared by every page, like the navbar & footer        |
-| `src/_data/lang`         | Translations                                                |
-| `src/assets/main.js`     | Loads the data from the API, and draws the charts           |
-| `src/assets/stats.js`    | The statistics used to compare polling firms                |
-| `src/assets/deepDive.js` | Draws the graphs on the deep dive page                      |
-| `src/assets/lang.js`     | Makes translations available to `main.js`                   |
-| `tests`                  | Tests for the statistics, run `node --test tests/*.test.js` |
+| Path                      | Description                                          |
+|---------------------------|------------------------------------------------------|
+| `src/*/index.html`        | The pages                                            |
+| `src/_includes`           | Parts shared by every page, like the navbar & footer |
+| `src/_data/lang`          | Translations                                         |
+| `src/assets/main.js`      | Loads the data from the API, and draws the charts    |
+| `src/assets/stats.js`     | The statistics used to compare polling firms         |
+| `src/assets/charts.js`    | Shared between the pages that have their own graphs  |
+| `src/assets/deepDive.js`  | Draws the graphs on the deep dive page               |
+| `src/assets/simulator.js` | The simulator, along with its graphs                 |
+| `src/assets/lang.js`      | Makes translations available to `main.js`            |
+| `tests`                   | Tests, run them using `node --test tests/*.test.js`  |
 
 ## Translations
 
@@ -44,7 +46,7 @@ If you only speak one of the languages, mention it in your pull request and some
 
 ## Adding a page
 
-1. Create `src/<page>/index.html`, you can copy the top of an existing page. Set `processApi: true` if it uses polling data.
+1. Create `src/<page>/index.html`, you can copy the top of an existing page. Set `processApi: true` if it uses polling data, and add any other files it needs from `src/assets` to `scripts`.
 2. Add a section named after its `subset` to both translation files, with a `slug`, `title`, and `description`.
 3. Link to it from `src/_includes/navbar.html` or `src/_includes/footer.html`.
 

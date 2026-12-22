@@ -1,0 +1,93 @@
+---
+permalink: /:language/:t.slug/
+subset: simulator
+languages:
+- en
+- fr
+usesCharts: true
+scripts: # Loaded before main.js
+  - stats
+  - charts
+  - simulator
+---
+{% include top.html %}
+
+{% assign text = site.data.lang[page.language].simulator %}
+<div class="container-xl">
+    <h3>{% t 'heading' %}</h3>
+    <p>{% t 'intro' %}</p>
+    <p class="alert alert-secondary">{% t 'disclaimer' %}</p>
+
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            {% for control in text.controls %}
+            <div class="mb-3">
+                <div class="d-flex justify-content-between">
+                    <label class="form-label mb-0" for="{{ control.id }}">{{ control.label }}</label>
+                    <strong id="{{ control.id }}Value"></strong>
+                </div>
+                <input type="range" class="form-range" id="{{ control.id }}" data-setting="{{ control.id }}" aria-describedby="{{ control.id }}Help"
+                       min="{{ control.min }}" max="{{ control.max }}" step="{{ control.step }}">
+                <div class="small text-secondary" id="{{ control.id }}Help">{{ control.help }}</div>
+            </div>
+            {% endfor %}
+            <button type="button" class="btn btn-outline-primary btn-sm" id="newPolls">{% t 'newPolls' %}</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="resetSimulator">{% t 'reset' %}</button>
+        </div>
+        <div class="col-lg-8 mb-4">
+            <div class="row g-2 mb-3 text-center" aria-live="polite">
+                <div class="col-sm-4"><div class="border rounded p-2 h-100">
+                    <div class="small text-secondary">{% t 'results.honest' %}</div>
+                    <div class="fs-5" id="resultHonest"></div>
+                </div></div>
+                <div class="col-sm-4"><div class="border rounded p-2 h-100">
+                    <div class="small text-secondary">{% t 'results.skewed' %}</div>
+                    <div class="fs-5" id="resultSkewed"></div>
+                </div></div>
+                <div class="col-sm-4"><div class="border rounded p-2 h-100">
+                    <div class="small text-secondary">{% t 'results.moved' %}</div>
+                    <div class="fs-5" id="resultMoved"></div>
+                </div></div>
+                <strong id="resultChanged"></strong>
+            </div>
+            <h4>{% t 'sections.lead' %}</h4>
+            <p>{% t 'sections.leadText' %}</p>
+            <div class="chart-wrapper" style="height: 440px"><canvas id="simulatorChart"></canvas></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <section class="col-lg-6 mb-5">
+            <h4>{% t 'sections.runs' %}</h4>
+            <p>{% t 'sections.runsText' %}</p>
+            <div class="chart-wrapper" style="height: 320px"><canvas id="runsChart"></canvas></div>
+            <p class="mt-3" id="runsSummary"></p>
+        </section>
+        <section class="col-lg-6 mb-5">
+            <h4>{% t 'sections.detection' %}</h4>
+            <p>
+                {% t 'sections.detectionText' %}
+                <a href="{{ site.url }}/{{ page.language }}/{% t 'methodology.slug' %}/">{% t 'general.howCalculated' %}</a>
+            </p>
+            <div class="table-responsive">
+                <table class="heatmap">
+                    <thead>
+                        <tr>
+                            <th scope="col">{% t 'table.pollster' %}</th>
+                            <th scope="col">{% t 'table.skewed' %}</th>
+                            <th scope="col">{% t 'table.houseEffect' %}</th>
+                            <th scope="col">{% t 'table.result' %}</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detectionTable"></tbody>
+                </table>
+            </div>
+            <p id="detectionSummary"></p>
+        </section>
+    </div>
+</div>
+
+<script>
+    const simulatorText = {{ text.text | jsonify }};
+</script>
+{% include footer.html %}

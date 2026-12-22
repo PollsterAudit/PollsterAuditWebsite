@@ -8,7 +8,8 @@
   "general": {
     "apply": "Appliquer",
     "loadingError": "Certaines données de sondage n’ont pas pu être chargées. Veuillez réessayer plus tard.",
-    "howCalculated": "Comment est-ce calculé?"
+    "howCalculated": "Comment est-ce calculé?",
+    "trySimulator": "Voyez comment des sondages faussés pourraient influencer une élection"
   },
   "page": {
     "home": "Accueil",
@@ -19,7 +20,8 @@
     "blog": "Blog",
     "methodology": "Méthodologie",
     "alerts": "Alertes",
-    "pollTracker": "Suivi des sondages"
+    "pollTracker": "Suivi des sondages",
+    "simulator": "Simulateur"
   },
   "footer": {
     "contactUs": "Contactez-nous :",
@@ -169,6 +171,109 @@
         "phone": "Téléphone",
         "ivr": "RVI",
         "online": "En ligne"
+      }
+    }
+  },
+  "simulator": {
+    "slug": "simulateur",
+    "title": "Simulateur",
+    "description": "Voyez comment des sondages faussés pourraient changer une élection par l’effet d’entraînement, et si quelqu’un le remarquerait.",
+    "heading": "Des sondages faussés pourraient-ils changer une élection?",
+    "intro": "Certaines personnes veulent voter pour le parti qui semble gagner. C’est ce qu’on appelle l’effet d’entraînement (« bandwagon »). Si les sondages sont faussés, ces personnes suivent une avance qui n’existe pas, ce qui finit par la rendre réelle.",
+    "disclaimer": "Tout est simulé sur cette page. Les partis, les sondeurs et les sondages sont inventés. Les chercheurs ne s’entendent pas sur la force de l’effet d’entraînement, et certains électeurs font le contraire en appuyant le parti qui est derrière. Sa force est donc quelque chose que vous choisissez ici, et non quelque chose que nous avons mesuré.",
+    "newPolls": "Nouveaux sondages aléatoires",
+    "reset": "Réinitialiser",
+    "controls": [
+      {
+        "id": "skew",
+        "min": 0,
+        "max": 8,
+        "step": 0.5,
+        "label": "Taille du biais",
+        "help": "Points que les sondages faussés enlèvent au Parti B et donnent au Parti A. L’avance change donc du double."
+      },
+      {
+        "id": "skewedPollsters",
+        "min": 0,
+        "max": 8,
+        "step": 1,
+        "label": "Sondeurs faussés",
+        "help": "Combien des 8 sondeurs sont faussés."
+      },
+      {
+        "id": "bandwagon",
+        "min": 0,
+        "max": 2,
+        "step": 0.1,
+        "label": "Effet d’entraînement",
+        "help": "Points qui passent au parti en tête chaque mois, pour chaque tranche de 10 points d’avance dans les sondages."
+      },
+      {
+        "id": "lead",
+        "min": -5,
+        "max": 5,
+        "step": 1,
+        "label": "Avance réelle au départ",
+        "help": "Qui les électeurs appuient avant de voir des sondages."
+      },
+      {
+        "id": "honestDays",
+        "min": 0,
+        "max": 60,
+        "step": 5,
+        "label": "Justes avant l’élection",
+        "help": "Combien de jours avant l’élection les sondeurs faussés commencent à publier des sondages justes. Leurs derniers sondages correspondent alors aux résultats."
+      }
+    ],
+    "results": {
+      "honest": "Résultat avec des sondages honnêtes",
+      "skewed": "Résultat avec des sondages faussés",
+      "moved": "Changement de l’avance"
+    },
+    "sections": {
+      "lead": "Ce que les électeurs voient, et ce qu’ils pensent",
+      "leadText": "Les sondages montrent une avance, alors que l’avance réelle est différente. S’il y a un effet d’entraînement, l’avance réelle suit lentement les sondages. La ligne pointillée montre ce qui serait arrivé si tous les sondages avaient été honnêtes.",
+      "runs": "Était-ce seulement de la chance?",
+      "runsText": "Les sondages ont des erreurs aléatoires, donc une seule simulation ne dit pas grand-chose. Ce graphique refait la même élection plusieurs fois, avec des erreurs différentes à chaque fois.",
+      "detection": "L’aurions-nous remarqué?",
+      "detectionText": "Ce sont les mêmes statistiques que nous utilisons sur les vrais sondages. Elles peuvent montrer que certains sondeurs sont différents, mais pas lesquels ont raison. Quand la moitié des sondeurs sont faussés, les honnêtes semblent tout aussi inhabituels. Quand ils le sont tous, personne ne se démarque."
+    },
+    "table": {
+      "pollster": "Sondeur",
+      "skewed": "Réellement faussé?",
+      "houseEffect": "Effet maison pour le Parti A",
+      "result": "Ce que nous verrions"
+    },
+    "text": {
+      "points": "{count} points",
+      "leads": "Parti {party} par {points}",
+      "tie": "Égalité",
+      "shownLead": "Avance dans les sondages",
+      "actualLead": "Avance réelle",
+      "honestLead": "Avance réelle si tous les sondages étaient honnêtes",
+      "skewedPoll": "Sondage faussé",
+      "honestPoll": "Sondage honnête",
+      "daysAxis": "Jours avant l’élection",
+      "daysBefore": "{count} jours avant l’élection",
+      "leadAxis": "Avance du Parti A sur le Parti B (points)",
+      "changedWinner": "Les sondages faussés ont changé le gagnant.",
+      "sameWinner": "Les sondages faussés n’ont pas changé le gagnant.",
+      "pollster": "Sondeur {number}",
+      "yes": "Oui",
+      "no": "Non",
+      "higher": "▲ Plus haut que les autres",
+      "lower": "▼ Plus bas que les autres",
+      "nothing": "Rien d’inhabituel",
+      "detection": "{found} des {skewed} sondeurs faussés se démarquent, tout comme {wrong} des {honest} sondeurs honnêtes.",
+      "withSkew": "Avec des sondages faussés",
+      "withoutSkew": "Avec des sondages honnêtes",
+      "runsAxis": "Simulations",
+      "runs": "Sur {runs} simulations, le Parti A en gagne {skewed} % avec les sondages faussés, et {honest} % avec des sondages honnêtes.",
+      "values": {
+        "skew": "{value} points",
+        "skewedPollsters": "{value} sur 8",
+        "bandwagon": "{value} points par mois",
+        "honestDays": "{value} jours"
       }
     }
   },
