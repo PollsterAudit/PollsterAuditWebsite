@@ -6,8 +6,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tilt+Warp&display=swap" rel="stylesheet">
 {% for language in site.languages %}
-    {% if page.language != language %}
-<link rel="alternate" hreflang="{{ language }}" href="{{ site.url }}/{{ language }}/" /> <!-- TODO: Add full path-->
-    {% endif %}
+<link rel="alternate" hreflang="{{ language }}" href="{{ site.url }}/{{ language }}/{% unless page.subset == 'homepage' %}{% td language 'slug' %}/{% endunless %}" />
 {% endfor %}
 <meta name="url-link" id="url-link" content="{{ site.url }}">
