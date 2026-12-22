@@ -973,7 +973,6 @@ function setRangeFormat(range, fromStartup=true) {
     }
     disablePadding = false;
     setRange(start, end, fromStartup, label);
-    drawBiasAnalysis();
 }
 
 function applyCustomRange() {
