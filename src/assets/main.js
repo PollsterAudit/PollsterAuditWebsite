@@ -139,13 +139,23 @@ function getApiTimeRange(from, to) {
 //endregion
 
 //region charts
+// Missing values are `null`, which `isNaN` doesn't catch since it would convert them to 0
+function hasValue(value) {
+    return value != null && !isNaN(value);
+}
+
+// Values can't be calculated when a firm never published any results for a party
+function formatMetric(value, digits) {
+    return isFinite(value) ? value.toFixed(digits) : "—";
+}
+
 // Compute overall averages for each party
 function computeOverallAverages(data) {
     let totals = {}, counts = {};
     parties.forEach(p => { totals[p] = 0; counts[p] = 0; });
     data.forEach(d => {
         parties.forEach(p => {
-            if (!isNaN(d[p])) {
+            if (hasValue(d[p])) {
                 totals[p] += d[p];
                 counts[p]++;
             }
@@ -162,24 +172,24 @@ function computeOverallAverages(data) {
 function computeMetricsForFirm(data, overallAverages) {
     let metrics = {};
     parties.forEach(p => {
-        const values = data.map(d => d[p]).filter(v => !isNaN(v));
+        const values = data.map(d => d[p]).filter(hasValue);
         const count = values.length;
         const mean = values.reduce((a, b) => a + b, 0) / values.length;
         const std = Math.sqrt(values.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / values.length);
         const houseEffect = mean - overallAverages[p];
-        const outliers = values.filter(v => Math.abs(v - mean) > 2 * std).length;
-        const outlierRatio = count ? outliers / count : 0;
+        const outliers = count ? values.filter(v => Math.abs(v - mean) > 2 * std).length : NaN;
+        const outlierRatio = outliers / count;
         // Trend: linear regression (convert dates to numeric)
         const x = [];
         const y = [];
         data.forEach(d => {
-            if (!isNaN(d[p])) {
+            if (hasValue(d[p])) {
                 x.push(d.date);
                 y.push(d[p]);
             }
         });
         const n = x.length;
-        let slope = 0;
+        let slope = count ? 0 : NaN;
         if (n > 1) {
             const sumX = x.reduce((a, b) => a + b, 0);
             const sumY = y.reduce((a, b) => a + b, 0);
@@ -192,7 +202,7 @@ function computeMetricsForFirm(data, overallAverages) {
         metrics[p] = { mean, std, houseEffect, outliers, outlierRatio, trendSlope };
     });
     // Also compute overall firm metrics (e.g., average margin)
-    const marginValues = data.map(d => d.MarginOfError).filter(v => !isNaN(v));
+    const marginValues = data.map(d => d.MarginOfError).filter(hasValue);
     const avgMargin = marginValues.reduce((a, b) => a + b, 0) / (marginValues.length || 1);
     metrics["Overall"] = { avgMargin };
     return metrics;
@@ -358,7 +368,7 @@ function updateGeneralChartData(selectedFirm = null) {
     // Prepare data for each party
     parties.forEach((p, index) => {
         const partyData = data
-            .filter(d => !isNaN(d[p]))
+            .filter(d => hasValue(d[p]))
             .map(d => ({
                 x: d.date,
                 y: d[p],
@@ -400,7 +410,7 @@ function updateGeneralChartData(selectedFirm = null) {
     if (selectedFirm) {
         parties.forEach((p, index) => {
             const firmData = data
-                .filter(d => d.PollingFirm === selectedFirm && !isNaN(d[p]))
+                .filter(d => d.PollingFirm === selectedFirm && hasValue(d[p]))
                 .map(d => ({ x: d.date, y: d[p] }))
                 .sort((a, b) => a.x - b.x);
 
@@ -511,12 +521,12 @@ function drawBiasAnalysis() {
         parties.forEach(p => {
             const row = document.createElement("tr");
             row.innerHTML = `<td>${p}</td>
-            <td>${metrics[p].mean.toFixed(2)}</td>
-            <td>${metrics[p].std.toFixed(2)}</td>
-            <td>${metrics[p].houseEffect.toFixed(2)}</td>
-            <td>${metrics[p].outliers}</td>
-            <td>${metrics[p].outlierRatio.toFixed(2)}</td>
-            <td>${metrics[p].trendSlope.toFixed(4)}</td>`;
+            <td>${formatMetric(metrics[p].mean, 2)}</td>
+            <td>${formatMetric(metrics[p].std, 2)}</td>
+            <td>${formatMetric(metrics[p].houseEffect, 2)}</td>
+            <td>${formatMetric(metrics[p].outliers, 0)}</td>
+            <td>${formatMetric(metrics[p].outlierRatio, 2)}</td>
+            <td>${formatMetric(metrics[p].trendSlope, 4)}</td>`;
             tbody.appendChild(row);
         });
         table.appendChild(tbody);
@@ -548,7 +558,7 @@ function drawBiasAnalysis() {
         // Create Firm Polling Trend Chart (line chart for each party)
         const datasetsTrend = [];
         parties.forEach((p, index) => {
-            let partyData = firmData.filter(d => !isNaN(d[p])).map(d => ({ x: d.date, y: d[p] }));
+            let partyData = firmData.filter(d => hasValue(d[p])).map(d => ({ x: d.date, y: d[p] }));
             partyData.sort((a, b) => a.x - b.x);
             datasetsTrend.push({
                 label: p,
@@ -608,7 +618,7 @@ function drawBiasAnalysis() {
         // Create Distribution Box Plot Chart
         // For each party, prepare an array of polling values
         const datasetsBox = parties.map((p, index) => {
-            const values = firmData.map(d => d[p]).filter(v => !isNaN(v));
+            const values = firmData.map(d => d[p]).filter(hasValue);
             return {
                 label: p,
                 backgroundColor: colors[index],
