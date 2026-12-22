@@ -132,8 +132,91 @@
   "methodology": {
     "slug": "methodology",
     "title": "Methodology",
-    "description": "How Pollster Audit collects, weighs, and evaluates Canadian opinion polls.",
-    "futurePlans": "This page explains our methodology. How we evaluate and determine corrupt behavior."
+    "description": "Where Pollster Audit gets its polls, how polling firms are compared with each other, and what the results can’t tell you.",
+    "intro": "Every number on this website is calculated from published polls. This page explains where they come from, how polling firms are compared, and what the results can’t tell you.",
+    "onThisPage": "On this page",
+    "sections": [
+      {
+        "id": "data",
+        "title": "Where the polls come from",
+        "text": [
+          "The polls come from our <a href='https://github.com/PollsterAudit/PollsterAuditApi' target='_blank'>open-source API</a>. Every hour, it reads the tables of Canadian federal polls on Wikipedia, which go back to the 1945 election.",
+          "The same firm can be written in different ways, so names like EKOS and EKOS Research Associates are combined. Partnerships and related companies are kept separate, since they aren’t the same firm.",
+          "When a firm didn’t publish a result for a party, we show “—” and never count it as 0%. Polls without a date are left out, and so are results of 0% for a party that didn’t exist yet."
+        ]
+      },
+      {
+        "id": "trendlines",
+        "title": "Trendlines",
+        "text": [
+          "The lines on the homepage show where each party stands when you take all the polls together. Each part of a line is based on the closest 25% of the polls in the selected dates, where closer polls count more.",
+          "Polls with more respondents count more, and polls with a larger margin of error count less. When a poll doesn’t mention them, we assume 1,500 respondents and a margin of error of 2.5 points."
+        ],
+        "formula": "weight = ln(respondents + 1) ÷ (1 + margin of error)"
+      },
+      {
+        "id": "house-effect",
+        "title": "House effect",
+        "text": [
+          "House effect is how much higher or lower a firm shows a party, compared with the other firms that were polling at the same time. A house effect of +3 means the firm usually shows that party 3 points higher than everyone else does."
+        ],
+        "steps": [
+          "For every poll, we find the polls from other firms that were done less than 21 days before or after it. The firm’s own polls are left out, otherwise it would be compared with itself.",
+          "We use those to estimate what the other firms were showing on that exact day. Closer and larger polls count more. Firms that publish a lot of polls don’t count more than the others.",
+          "We subtract that estimate from the poll’s result.",
+          "The house effect is the average of those differences, for all of the firm’s polls in the selected dates."
+        ],
+        "after": [
+          "A poll only gets compared when there are at least 5 polls from 2 other firms around it, and a house effect needs at least 3 of those comparisons. Each election is calculated separately. Others doesn’t have a house effect, since it isn’t made up of the same parties for every firm.",
+          "Why not use the average of the entire period? If support for a party goes up after a firm stopped polling, that firm would look biased even if all of its polls were right.",
+          "We picked 21 days by testing windows from 7 to 60 days on every poll since the 2019 election. It’s short enough to follow quick changes in opinion, and long enough to have other polls to compare with."
+        ]
+      },
+      {
+        "id": "margins",
+        "title": "Margins and random chance",
+        "text": [
+          "Small house effects happen by chance. That’s why they have a margin next to them, like +3.4 ±0.4. It’s a 95% confidence interval. If the margin is larger than the house effect, the difference could easily be random.",
+          "Many firms publish rolling polls, where most of the people in this week’s poll were also in last week’s. Counting those as separate polls would make the margins far too small. Instead, we group each firm’s polls into blocks of 4 weeks, and base the margin on how much the blocks differ from each other. This needs at least 3 blocks.",
+          "We tested this using simulated firms that weren’t biased at all. Between 4% and 7% of their house effects still looked real, and up to 11% for rolling polls. With this many firms and parties, some of the results on this website will be flukes. Don’t read too much into a single one."
+        ]
+      },
+      {
+        "id": "outliers",
+        "title": "Outliers",
+        "text": [
+          "An outlier is a poll that’s much further from the other firms than usual. A firm that always shows a party 3 points higher doesn’t get an outlier for doing it again, but it would for suddenly being 8 points higher.",
+          "The limit is 2 standard deviations. About 1 in 20 polls will go past it even when nothing is wrong, so having a few outliers is normal. Never having any isn’t necessarily a good sign either."
+        ]
+      },
+      {
+        "id": "spread",
+        "title": "Spread",
+        "text": [
+          "Polls only ask a small part of the population, so their results move around even when nobody changes their mind. Since we know how many people were asked, we can calculate how much they should move.",
+          "Spread compares that with how much a firm’s results actually move. At 1×, it’s exactly what you’d expect from random samples. Most firms are higher, since sampling isn’t the only source of error, and our estimate of the other firms isn’t perfect either.",
+          "A firm that’s well below 1× is more consistent than random samples should allow. This can happen when results are adjusted to look like everyone else’s, which is known as herding. It can also come from how a firm weights its results. It needs at least 8 polls that mention how many people were asked."
+        ]
+      },
+      {
+        "id": "limits",
+        "title": "What this can’t tell you",
+        "text": [
+          "Firms are compared with each other, not with the truth. If every firm is wrong in the same direction, nothing on this website will show it.",
+          "It doesn’t tell you why a firm is different. Calling people or using an online panel, the way questions are worded, how results are weighted, and what’s done with undecided voters can all cause differences between honest firms.",
+          "So a house effect isn’t proof that a firm is dishonest. It tells you where to look, and what to ask them about.",
+          "We don’t rank firms by how close they were to the election results. A firm can publish accurate polls right before an election no matter what it published earlier, so being close at the end says nothing about the rest."
+        ]
+      },
+      {
+        "id": "verify",
+        "title": "Check it yourself",
+        "text": [
+          "The <a href='https://github.com/PollsterAudit/PollsterAuditWebsite/blob/main/src/assets/stats.js' target='_blank'>code</a> behind these statistics is open source, and so are the <a href='https://github.com/PollsterAudit/PollsterAuditWebsite/blob/main/tests/stats.test.js' target='_blank'>tests</a> which make sure that it finds a bias when there is one, and doesn’t when there isn’t.",
+          "Found a mistake? <a href='https://github.com/PollsterAudit/PollsterAuditWebsite/issues' target='_blank'>Let us know</a>. If a poll is missing or has the wrong numbers, report it to the <a href='https://github.com/PollsterAudit/PollsterAuditApi/issues' target='_blank'>API</a> instead."
+        ]
+      }
+    ]
   },
   "blog": {
     "slug": "blog",

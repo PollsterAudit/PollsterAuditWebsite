@@ -36,6 +36,7 @@ The local website uses the live API, so you don't need to run it yourself.
 Every text needs to be in both `src/_data/lang/en.json` and `src/_data/lang/fr.json`, using the same key.
 
 - Use `{% t 'key' %}` to show a translation on a page. It looks for the key within the page's own section first, based on the `subset` at the top of the page.
+- Longer pages use lists of text instead, like `sections` in `methodology`. Both languages need to have the same amount.
 - Text used by `main.js` also needs to be added to `src/assets/lang.js`.
 
 If you only speak one of the languages, mention it in your pull request and someone will help with the other one.

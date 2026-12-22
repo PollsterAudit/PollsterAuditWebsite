@@ -115,6 +115,18 @@ canvas {
     min-height: 420px;
 }
 
+/* Pages that are mostly text */
+.text-page {
+    max-width: 780px;
+}
+.formula {
+    padding: 0.75rem 1rem;
+    font-family: var(--bs-font-monospace);
+    background-color: var(--bs-tertiary-bg);
+    border-radius: 4px;
+    overflow-x: auto;
+}
+
 /* Bootstrap Additions */
 .pt-3_5 {
     padding-top: 2rem !important;

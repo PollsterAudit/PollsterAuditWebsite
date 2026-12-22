@@ -132,8 +132,91 @@
   "methodology": {
     "slug": "methodologie",
     "title": "Méthodologie",
-    "description": "Comment Audit des Sondages recueille, pondère et évalue les sondages d’opinion canadiens.",
-    "futurePlans": "Cette page explique notre méthodologie. comment nous évaluons et détectons les comportements corrompus."
+    "description": "D’où viennent les sondages d’Audit des Sondages, comment les firmes sont comparées entre elles et ce que les résultats ne peuvent pas vous dire.",
+    "intro": "Tous les chiffres de ce site sont calculés à partir de sondages publiés. Cette page explique d’où ils viennent, comment les firmes de sondage sont comparées et ce que les résultats ne peuvent pas vous dire.",
+    "onThisPage": "Sur cette page",
+    "sections": [
+      {
+        "id": "data",
+        "title": "D’où viennent les sondages",
+        "text": [
+          "Les sondages viennent de notre <a href='https://github.com/PollsterAudit/PollsterAuditApi' target='_blank'>API à code source ouvert</a>. Toutes les heures, elle lit les tableaux de sondages fédéraux canadiens sur Wikipédia, qui remontent à l’élection de 1945.",
+          "Une même firme peut être écrite de plusieurs façons. Des noms comme EKOS et EKOS Research Associates sont donc combinés. Les partenariats et les entreprises liées restent séparés, puisqu’il ne s’agit pas de la même firme.",
+          "Quand une firme n’a pas publié de résultat pour un parti, nous affichons « — » et ne le comptons jamais comme 0 %. Les sondages sans date sont exclus, tout comme les résultats de 0 % pour un parti qui n’existait pas encore."
+        ]
+      },
+      {
+        "id": "trendlines",
+        "title": "Courbes de tendance",
+        "text": [
+          "Les courbes de la page d’accueil montrent où se situe chaque parti quand on regarde tous les sondages ensemble. Chaque partie d’une courbe est basée sur les 25 % de sondages les plus proches parmi les dates sélectionnées, et les plus proches comptent davantage.",
+          "Les sondages avec plus de répondants comptent davantage, et ceux avec une plus grande marge d’erreur comptent moins. Quand un sondage ne les mentionne pas, nous supposons 1 500 répondants et une marge d’erreur de 2,5 points."
+        ],
+        "formula": "poids = ln(répondants + 1) ÷ (1 + marge d’erreur)"
+      },
+      {
+        "id": "house-effect",
+        "title": "Effet maison",
+        "text": [
+          "L’effet maison indique à quel point une firme place un parti plus haut ou plus bas que les autres firmes qui sondaient au même moment. Un effet maison de +3 veut dire que la firme place habituellement ce parti 3 points plus haut que les autres."
+        ],
+        "steps": [
+          "Pour chaque sondage, nous trouvons les sondages des autres firmes effectués moins de 21 jours avant ou après. Les sondages de la firme elle-même sont exclus, sinon elle serait comparée à elle-même.",
+          "Nous les utilisons pour estimer ce que les autres firmes montraient ce jour-là. Les sondages plus proches et plus grands comptent davantage. Les firmes qui publient beaucoup de sondages ne comptent pas plus que les autres.",
+          "Nous soustrayons cette estimation du résultat du sondage.",
+          "L’effet maison est la moyenne de ces différences, pour tous les sondages de la firme dans les dates sélectionnées."
+        ],
+        "after": [
+          "Un sondage est comparé seulement s’il y a au moins 5 sondages de 2 autres firmes autour de lui, et un effet maison demande au moins 3 de ces comparaisons. Chaque élection est calculée séparément. La catégorie Autres n’a pas d’effet maison, puisqu’elle ne regroupe pas les mêmes partis pour chaque firme.",
+          "Pourquoi ne pas utiliser la moyenne de toute la période? Si l’appui à un parti augmente après qu’une firme a arrêté de sonder, cette firme semblerait biaisée même si tous ses sondages étaient justes.",
+          "Nous avons choisi 21 jours en testant des périodes de 7 à 60 jours sur tous les sondages depuis l’élection de 2019. C’est assez court pour suivre les changements rapides d’opinion, et assez long pour avoir d’autres sondages à comparer."
+        ]
+      },
+      {
+        "id": "margins",
+        "title": "Marges et hasard",
+        "text": [
+          "De petits effets maison arrivent par hasard. C’est pourquoi ils sont accompagnés d’une marge, comme +3,4 ±0,4. Il s’agit d’un intervalle de confiance à 95 %. Si la marge est plus grande que l’effet maison, la différence pourrait facilement être due au hasard.",
+          "Plusieurs firmes publient des sondages continus, où la plupart des répondants de cette semaine faisaient aussi partie du sondage de la semaine dernière. Les compter comme des sondages séparés donnerait des marges beaucoup trop petites. Nous regroupons plutôt les sondages de chaque firme en blocs de 4 semaines, et la marge dépend des différences entre ces blocs. Il faut au moins 3 blocs.",
+          "Nous avons testé cette méthode avec des firmes simulées qui n’avaient aucun biais. Entre 4 % et 7 % de leurs effets maison semblaient quand même réels, et jusqu’à 11 % pour les sondages continus. Avec autant de firmes et de partis, certains résultats de ce site seront dus au hasard. N’accordez pas trop d’importance à un seul résultat."
+        ]
+      },
+      {
+        "id": "outliers",
+        "title": "Valeurs aberrantes",
+        "text": [
+          "Une valeur aberrante est un sondage beaucoup plus éloigné des autres firmes que d’habitude. Une firme qui place toujours un parti 3 points plus haut n’en obtient pas une en le faisant encore, mais elle en obtiendrait une si elle le plaçait soudainement 8 points plus haut.",
+          "La limite est de 2 écarts-types. Environ 1 sondage sur 20 la dépassera même quand tout est normal, donc avoir quelques valeurs aberrantes est normal. Ne jamais en avoir n’est pas nécessairement bon signe non plus."
+        ]
+      },
+      {
+        "id": "spread",
+        "title": "Dispersion",
+        "text": [
+          "Les sondages interrogent seulement une petite partie de la population. Leurs résultats varient donc même quand personne ne change d’avis. Puisque nous savons combien de personnes ont été interrogées, nous pouvons calculer à quel point ils devraient varier.",
+          "La dispersion compare ce chiffre à la variation réelle des résultats d’une firme. À 1×, c’est exactement ce qu’on attend d’échantillons aléatoires. La plupart des firmes sont plus hautes, car l’échantillonnage n’est pas la seule source d’erreur, et notre estimation des autres firmes n’est pas parfaite non plus.",
+          "Une firme bien en dessous de 1× est plus constante que ce que des échantillons aléatoires devraient permettre. Cela peut arriver quand les résultats sont ajustés pour ressembler à ceux des autres, ce qu’on appelle le « herding ». La façon dont une firme pondère ses résultats peut aussi l’expliquer. Il faut au moins 8 sondages qui mentionnent le nombre de répondants."
+        ]
+      },
+      {
+        "id": "limits",
+        "title": "Ce que cela ne peut pas vous dire",
+        "text": [
+          "Les firmes sont comparées entre elles, et non à la vérité. Si toutes les firmes se trompent dans la même direction, rien sur ce site ne le montrera.",
+          "Cela ne dit pas pourquoi une firme est différente. Appeler les gens ou utiliser un panel en ligne, la formulation des questions, la pondération des résultats et le traitement des indécis peuvent tous causer des différences entre des firmes honnêtes.",
+          "Un effet maison n’est donc pas une preuve qu’une firme est malhonnête. Il indique où regarder, et sur quoi la questionner.",
+          "Nous ne classons pas les firmes selon leur proximité avec les résultats électoraux. Une firme peut publier des sondages justes tout juste avant une élection, peu importe ce qu’elle a publié plus tôt. Être proche à la fin ne dit donc rien sur le reste."
+        ]
+      },
+      {
+        "id": "verify",
+        "title": "Vérifiez par vous-même",
+        "text": [
+          "Le <a href='https://github.com/PollsterAudit/PollsterAuditWebsite/blob/main/src/assets/stats.js' target='_blank'>code</a> derrière ces statistiques est ouvert, tout comme les <a href='https://github.com/PollsterAudit/PollsterAuditWebsite/blob/main/tests/stats.test.js' target='_blank'>tests</a> qui vérifient qu’il trouve un biais quand il y en a un, et n’en trouve pas quand il n’y en a pas.",
+          "Vous avez trouvé une erreur? <a href='https://github.com/PollsterAudit/PollsterAuditWebsite/issues' target='_blank'>Dites-le-nous</a>. Si un sondage est manquant ou contient de mauvais chiffres, signalez-le plutôt à l’<a href='https://github.com/PollsterAudit/PollsterAuditApi/issues' target='_blank'>API</a>."
+        ]
+      }
+    ]
   },
   "blog": {
     "slug": "blog",

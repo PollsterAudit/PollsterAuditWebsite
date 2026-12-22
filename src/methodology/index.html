@@ -7,9 +7,41 @@ languages:
 ---
 {% include top.html %}
 
-<div class="container text-center">
-    <h3>W.I.P.</h3>
-    <h4>{% t 'futurePlans' %}</h4>
+{% assign text = site.data.lang[page.language].methodology %}
+<div class="container text-page">
+    <h3>{% t 'title' %}</h3>
+    <p>{% t 'intro' %}</p>
+
+    <nav class="my-4" aria-label="{% t 'onThisPage' %}">
+        <strong>{% t 'onThisPage' %}</strong>
+        <ul class="mb-0">
+            {% for section in text.sections %}
+            <li><a href="#{{ section.id }}">{{ section.title }}</a></li>
+            {% endfor %}
+        </ul>
+    </nav>
+
+    {% for section in text.sections %}
+    <section id="{{ section.id }}" class="pt-3">
+        <h4>{{ section.title }}</h4>
+        {% for paragraph in section.text %}
+        <p>{{ paragraph }}</p>
+        {% endfor %}
+        {% if section.formula %}
+        <p class="formula">{{ section.formula }}</p>
+        {% endif %}
+        {% if section.steps %}
+        <ol>
+            {% for step in section.steps %}
+            <li class="mb-2">{{ step }}</li>
+            {% endfor %}
+        </ol>
+        {% endif %}
+        {% for paragraph in section.after %}
+        <p>{{ paragraph }}</p>
+        {% endfor %}
+    </section>
+    {% endfor %}
 </div>
 
 {% include footer.html %}
