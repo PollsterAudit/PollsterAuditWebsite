@@ -27,6 +27,7 @@ let apiParties = [];
 let apiPollsters = [];
 let firmNames = new Map(); // Normalized name -> Name
 let apiAccess = {};
+let electionDifferences = {}; // Differences between each poll and the other firms, for each election
 let currentDownloadingTasks = 0;
 
 let startDate = null;
@@ -132,7 +133,8 @@ function getApiTimeRange(from, to) {
                     continue;
                 }
                 const periodRange = period["range"];
-                if (periodRange[1] >= from && periodRange[0] <= to) { // period.to >= from && period.from <= to
+                // Comparing firms uses the entire election, otherwise the results would depend on what's been loaded
+                if (needsComparisons() || (periodRange[1] >= from && periodRange[0] <= to)) { // period.to >= from && period.from <= to
                     showLoadingSpinner();
                     awaitingDownload = true;
                     currentDownloadingTasks++;
@@ -225,37 +227,44 @@ function hasValue(value) {
 
 // Values can't be calculated when a firm never published any results for a party
 function formatMetric(value, digits) {
-    return isFinite(value) ? value.toFixed(digits) : "—";
+    return Number.isFinite(value) ? value.toFixed(digits) : "—";
 }
 
-// Compute overall averages for each party
-function computeOverallAverages(data, parties) {
-    let totals = {}, counts = {};
-    parties.forEach(p => { totals[p] = 0; counts[p] = 0; });
-    data.forEach(d => {
-        parties.forEach(p => {
-            if (hasValue(d[p])) {
-                totals[p] += d[p];
-                counts[p]++;
-            }
-        });
-    });
-    let averages = {};
-    parties.forEach(p => {
-        averages[p] = counts[p] ? totals[p] / counts[p] : 0;
-    });
-    return averages;
+// Only some pages compare firms with each other
+function needsComparisons() {
+    return document.getElementById("biasAnalysisContainer") != null;
+}
+
+/**
+ * Compares every loaded poll with what the other firms were showing at that time. <br>
+ * Others isn't included, since what's part of it depends on which parties the firm asks about.
+ *
+ * @returns {Map} Poll -> { party: difference in percentage points }
+ */
+function getPollDifferences() {
+    const differences = new Map();
+    for (const yearName in apiAccess) {
+        const polls = Object.values(apiAccess[yearName]).flatMap(getPolls);
+        if (electionDifferences[yearName]?.count !== polls.length) { // Loaded more of this election
+            electionDifferences[yearName] = {
+                count: polls.length,
+                differences: getDifferences(polls, getParties(polls).filter(party => party !== othersKey))
+            };
+        }
+        electionDifferences[yearName].differences.forEach((difference, poll) => differences.set(poll, difference));
+    }
+    return differences;
 }
 
 // Compute metrics for a given firm's data
-function computeMetricsForFirm(data, parties, overallAverages) {
+function computeMetricsForFirm(data, parties, differences) {
     let metrics = {};
     parties.forEach(p => {
         const values = data.map(d => d[p]).filter(hasValue);
         const count = values.length;
         const mean = values.reduce((a, b) => a + b, 0) / values.length;
         const std = Math.sqrt(values.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / values.length);
-        const houseEffect = mean - overallAverages[p];
+        const houseEffect = getHouseEffect(data, p, differences).value;
         const outliers = count ? values.filter(v => Math.abs(v - mean) > 2 * std).length : NaN;
         const outlierRatio = outliers / count;
         // Trend: linear regression (convert dates to numeric)
@@ -359,6 +368,33 @@ function drawGeneralChart() {
     });
 }
 
+// Gets the polls of a period. These are only created once, so that the same poll is always the same object
+function getPolls(period) {
+    if (!("polls" in period)) {
+        const headings = period["headings"];
+        const marginOfErrorIndex = headings.indexOf("MarginOfError");
+        const sampleSizeIndex = headings.indexOf("SampleSize");
+        period["polls"] = period["data"]
+            .filter(d => d[headings.indexOf("Date")] != null) // Would be treated as 1970
+            .map(d => {
+                const date = d[headings.indexOf("Date")];
+                const poll = {
+                    PollingFirm: getFirmName(d[headings.indexOf("PollingFirm")]),
+                    date: date,
+                    MarginOfError: marginOfErrorIndex === -1 ? null : d[marginOfErrorIndex],
+                    SampleSize: sampleSizeIndex === -1 ? null : d[sampleSizeIndex]
+                };
+                headings.forEach((heading, i) => {
+                    if (!defaultHeadings.includes(heading)) {
+                        poll[heading] = d[i] === 0 && isOutsidePartyLifetime(heading, date) ? null : d[i];
+                    }
+                });
+                return poll;
+            });
+    }
+    return period["polls"];
+}
+
 // Gets the polls within the range, or everything that's loaded when no range is provided
 function generateDataset(range = null) {
     const data = [];
@@ -368,42 +404,22 @@ function generateDataset(range = null) {
             if (periodName === "range") {
                 continue;
             }
-            const period = year[periodName];
-            const headings = period["headings"];
-            for (const d of period["data"]) {
-                const date = d[headings.indexOf("Date")];
-                if (date == null) {
-                    continue; // Would be treated as 1970
-                }
+            for (const poll of getPolls(year[periodName])) {
                 if (range != null && range.min() !== range.max()) { // Not first time
-                    if (date < range.min() || date > range.max()) {
+                    if (poll.date < range.min() || poll.date > range.max()) {
                         continue;
                     }
                 }
-                const marginOfErrorIndex = headings.indexOf("MarginOfError");
-                const sampleSizeIndex = headings.indexOf("SampleSize");
-                const dataLine = {
-                    PollingFirm: getFirmName(d[headings.indexOf("PollingFirm")]),
-                    date: date,
-                    MarginOfError: marginOfErrorIndex === -1 ? null : d[marginOfErrorIndex],
-                    SampleSize: sampleSizeIndex === -1 ? null : d[sampleSizeIndex]
-                };
-                for (const heading of headings) {
-                    if (!defaultHeadings.includes(heading)) {
-                        const value = d[headings.indexOf(heading)];
-                        dataLine[heading] = value === 0 && isOutsidePartyLifetime(heading, date) ? null : value;
-                    }
-                }
                 if (range != null) { // Only keep track of what has been viewed
-                    if (startDate == null || dataLine.date < startDate.getTime()) {
-                        startDate = new Date(dataLine.date);
+                    if (startDate == null || poll.date < startDate.getTime()) {
+                        startDate = new Date(poll.date);
                     }
-                    if (endDate == null || dataLine.date > endDate.getTime()) {
-                        endDate = new Date(dataLine.date);
+                    if (endDate == null || poll.date > endDate.getTime()) {
+                        endDate = new Date(poll.date);
                     }
                 }
 
-                data.push(dataLine);
+                data.push(poll);
             }
         }
     }
@@ -757,7 +773,7 @@ function drawBiasAnalysis() {
     const data = generateDataset(dateRange);
     const loadedData = generateDataset();
     const parties = getParties(data);
-    const overallAverages = computeOverallAverages(data, parties);
+    const differences = getPollDifferences();
 
     // Sort firms by poll count in descending order
     const sortedFirms = sortPollingFirms(data);
@@ -782,7 +798,7 @@ function drawBiasAnalysis() {
         }
         const firmData = data.filter(d => d.PollingFirm === firm);
         const loadedFirmData = loadedData.filter(d => d.PollingFirm === firm);
-        const metrics = computeMetricsForFirm(firmData, parties, overallAverages);
+        const metrics = computeMetricsForFirm(firmData, parties, differences);
         updateFirmSection(section, parties, metrics, firmData, loadedFirmData);
     });
 
