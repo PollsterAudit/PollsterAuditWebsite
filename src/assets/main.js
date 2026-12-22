@@ -874,7 +874,7 @@ function getLatestPreCampaignPeriod() {
         if (periodName !== "campaign_period" && periodName !== "range") {
             const tempRange = apiIndex[latestYear][periodName]["range"];
             if (preCampaignRange == null) {
-                preCampaignRange = tempRange;
+                preCampaignRange = [...tempRange]; // Copied so that we don't modify the api index
             } else {
                 if (tempRange[0] < preCampaignRange[0]) {
                     preCampaignRange[0] = tempRange[0];
