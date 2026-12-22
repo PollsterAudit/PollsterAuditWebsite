@@ -339,7 +339,7 @@ function updateGeneralChartData(selectedFirm = null) {
 
     // Populate dropdown options
     const optionValues = [];
-    for (let option of firmSelector.childNodes) {
+    for (let option of [...firmSelector.childNodes]) { // Copied since options get removed while looping
         if (option.value === undefined || option.value === "") {
             continue;
         }
@@ -364,6 +364,11 @@ function updateGeneralChartData(selectedFirm = null) {
             firmSelector.value = decodeURIComponent(parameters["firm"]);
             selectedFirm = firmSelector.value;
         }
+    }
+
+    if (selectedFirm && firmSelector.value !== selectedFirm) { // Selected firm isn't part of this date range
+        firmSelector.value = "";
+        selectedFirm = null;
     }
 
     const newDatasets = [];
