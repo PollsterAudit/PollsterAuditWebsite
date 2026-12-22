@@ -2,6 +2,18 @@
 const defaultHeadings = ["PollingFirm", "Date", "Citation", "MarginOfError", "SampleSize"];
 const othersKey = "Others"; // Isn't an actual party, so the api doesn't provide any information about it
 const othersColor = "#FFCE56";
+// The api lists these as alternative names of another firm, although they are different companies or partnerships
+const separateFirms = {
+    "zogby": "Zogby",
+    "insights west": "Insights West",
+    "insight canada research": "Insight Canada Research",
+    "strategic": "Strategic Counsel",
+    "strategic counsel": "Strategic Counsel",
+    "unimarketing": "UniMarketing",
+    "earnscliffe/leger": "Earnscliffe/Leger",
+    "dart/maru": "DART/Maru",
+    "crop-environics": "CROP-Environics"
+};
 
 // Used to weigh polls that don't provide these. A margin of error of 2.5% is a sample size of about 1500
 const defaultSampleSize = 1500;
@@ -12,6 +24,8 @@ let parameters = getParameters();
 let lastApiLoad = 0;
 let apiIndex = null;
 let apiParties = [];
+let apiPollsters = [];
+let firmNames = new Map(); // Normalized name -> Name
 let apiAccess = {};
 let currentDownloadingTasks = 0;
 
@@ -82,13 +96,15 @@ function loadApi(callback) {
         currentDownloadingTasks++;
         lastApiLoad = currentTime;
         showLoadingSpinner();
-        Promise.all(['index', 'parties'].map(name =>
+        Promise.all(['index', 'parties', 'pollsters'].map(name =>
             fetch(`https://api.pollsteraudit.ca/v1/${name}.json`).then(response => response.json())
         ))
-            .then(([index, parties]) => {
+            .then(([index, parties, pollsters]) => {
                 currentDownloadingTasks--;
                 apiIndex = index;
                 apiParties = parties;
+                apiPollsters = pollsters;
+                firmNames = createFirmNames(pollsters);
                 callback();
             }, error => {
                 currentDownloadingTasks--;
@@ -176,6 +192,28 @@ function getPartyColor(key) {
 
 function getDimPartyColor(key) {
     return getPartyColor(key) + "66";
+}
+//endregion
+
+//region firms
+function normalizeFirmName(name) {
+    return name.trim().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+}
+
+function createFirmNames(pollsters) {
+    const names = new Map();
+    pollsters.forEach(pollster => {
+        (pollster["alternatives"] ?? []).map(normalizeFirmName)
+            .forEach(name => names.set(name, separateFirms[name] ?? pollster["name"]));
+    });
+    // Done last, since the actual name of a firm is more important than an alternative name
+    pollsters.forEach(pollster => names.set(normalizeFirmName(pollster["name"]), pollster["name"]));
+    return names;
+}
+
+// The same firm can be written in multiple ways. E.x. `EKOS`, `Ekos`, & `EKOS Research Associates`
+function getFirmName(name) {
+    return firmNames.get(normalizeFirmName(name)) ?? name;
 }
 //endregion
 
@@ -345,7 +383,7 @@ function generateDataset(range = null) {
                 const marginOfErrorIndex = headings.indexOf("MarginOfError");
                 const sampleSizeIndex = headings.indexOf("SampleSize");
                 const dataLine = {
-                    PollingFirm: d[headings.indexOf("PollingFirm")],
+                    PollingFirm: getFirmName(d[headings.indexOf("PollingFirm")]),
                     date: date,
                     MarginOfError: marginOfErrorIndex === -1 ? null : d[marginOfErrorIndex],
                     SampleSize: sampleSizeIndex === -1 ? null : d[sampleSizeIndex]
@@ -405,7 +443,7 @@ function updateGeneralChartData(selectedFirm = null) {
 
     if (!hasSetFirmParameter) {
         hasSetFirmParameter = true;
-        firmSelector.value = "firm" in parameters ? decodeURIComponent(parameters["firm"]) : "";
+        firmSelector.value = "firm" in parameters ? getFirmName(decodeURIComponent(parameters["firm"])) : "";
         if (firmSelector.selectedIndex === -1) { // Firm doesn't exist
             firmSelector.value = "";
         }
