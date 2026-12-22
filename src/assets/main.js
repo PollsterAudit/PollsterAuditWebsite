@@ -863,16 +863,16 @@ function setRange(start, end, updateData=true, label=null) {
         }
         updateDateRange(start, end, updateData);
     }
-    if (label !== lang_time_all) { // Default
-        const newStart = start == null ? null : formatDate(start);
-        const newEnd = (end == null || end === endDate) ? null : formatDate(end);
-        let newUrl = updateUrlParameter(
-            updateUrlParameter(window.location.href, "startDate", newStart),
-            "endDate",
-            newEnd
-        );
-        updateHistory({ startDate: newStart, endDate: newEnd }, newUrl);
-    }
+    const shownStart = start ?? startDate;
+    const newStart = shownStart == null ? null : formatDate(shownStart);
+    // The end date is only the latest poll that was viewed, so it can't be left out unless there's nothing after it
+    const newEnd = end === endDate && end.getTime() >= getLatestPollTime() ? null : formatDate(end);
+    let newUrl = updateUrlParameter(
+        updateUrlParameter(window.location.href, "startDate", newStart),
+        "endDate",
+        newEnd
+    );
+    updateHistory({ startDate: newStart, endDate: newEnd }, newUrl);
 }
 
 function setRangeToLastPeriod() {
@@ -996,12 +996,17 @@ function getLatestPreCampaignPeriod() {
     return [new Date(preCampaignRange[0]), new Date(preCampaignRange[1])];
 }
 
+// Gets the date of the latest poll available in the api
+function getLatestPollTime() {
+    return Math.max(...Object.values(apiIndex).map(year => year["range"][1]));
+}
+
 /**
  * Moves the end date to the latest poll available in the api. <br>
  * Until then, it's only the latest poll that you've seen so far.
  */
 function moveEndDateToLatest() {
-    const latestTime = Math.max(...Object.values(apiIndex).map(year => year["range"][1]));
+    const latestTime = getLatestPollTime();
     if (endDate == null || latestTime > endDate.getTime()) {
         endDate = new Date(latestTime);
     }
