@@ -267,6 +267,7 @@
     "empty": "Il n’y a pas assez de sondages pour comparer les firmes entre elles. Essayez une période plus longue ou plus récente.",
     "party": "Parti",
     "sections": {
+      "map": "La carte des sondeurs",
       "houseEffects": "Effets maison",
       "houseEffectsText": "À quel point chaque firme place un parti plus haut ou plus bas que les autres firmes qui sondaient au même moment. L’orange est plus haut, le turquoise est plus bas. Seules les différences plus grandes que leur marge sont colorées, les autres pourraient facilement être dues au hasard.",
       "drift": "Évolution dans le temps",
@@ -305,7 +306,21 @@
         "phone": "Téléphone",
         "ivr": "RVI",
         "online": "En ligne"
-      }
+      },
+      "summaryTitle": "Par rapport aux autres firmes, {firm} place habituellement :",
+      "nothingSignificant": "Rien de clairement différent. Ses différences sont assez petites pour être dues au hasard.",
+      "higher": "{points} points plus haut",
+      "lower": "{points} points plus bas",
+      "showsHigher": "Place le {party} {points} points plus haut que les autres firmes",
+      "showsLower": "Place le {party} {points} points plus bas que les autres firmes",
+      "showsSame": "Place le {party} au même niveau que les autres firmes",
+      "mapText": "Chaque bulle est une firme de sondage, et les plus grosses ont publié plus de sondages. Sa position dépend de la façon dont elle place le {first} et le {second}, par rapport aux autres firmes qui sondaient au même moment. Les firmes dans la zone pointillée sont à moins de {range} point des autres pour les deux partis.",
+      "mapHint": "Le centre n’est pas la bonne réponse, c’est seulement là où la plupart des firmes s’entendent. Les bulles vides pourraient facilement être dues au hasard, et les lignes sur {firm} montrent sa marge.",
+      "mapOne": "Place le {higher} plus haut et le {lower} plus bas",
+      "mapBothHigher": "Place les deux plus haut",
+      "mapBothLower": "Place les deux plus bas",
+      "mapAxis": "{party}, par rapport aux autres firmes (points)",
+      "totalPolls": "{count} sondages publiés"
     },
     "selectHint": "Sélectionnez une firme pour la mettre en évidence dans tous les graphiques."
   },

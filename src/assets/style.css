@@ -126,6 +126,15 @@ canvas {
 .chart-wrapper {
     position: relative;
 }
+.square-chart {
+    aspect-ratio: 1;
+    max-width: 760px;
+    margin: 0 auto;
+}
+.difference-badge {
+    padding: 0.35rem 0.75rem;
+    border-radius: 2rem;
+}
 .heatmap {
     font-size: 0.9rem;
 }

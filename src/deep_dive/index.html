@@ -43,6 +43,22 @@ scripts: # Loaded before main.js
 
         <p>{% t 'selectHint' %} <span id="excludedFirms" class="text-secondary"></span></p>
 
+        <div class="mb-5" aria-live="polite">
+            <div data-text="summaryTitle" class="mb-2"></div>
+            <div id="firmSummary" class="d-flex flex-wrap gap-2"></div>
+        </div>
+
+        <section id="mapSection" class="row mb-5">
+            <div class="col-lg-4">
+                <h4>{% t 'sections.map' %}</h4>
+                <p data-text="mapText"></p>
+                <p data-text="mapHint"></p>
+            </div>
+            <div class="col-lg-8">
+                <div class="chart-wrapper square-chart"><canvas id="mapChart"></canvas></div>
+            </div>
+        </section>
+
         <div class="row">
             <section class="col-lg mb-5">
                 <h4 data-text="partyTitle"></h4>

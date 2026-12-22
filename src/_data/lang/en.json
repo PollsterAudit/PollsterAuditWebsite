@@ -267,6 +267,7 @@
     "empty": "There aren’t enough polls to compare firms with each other. Try selecting a longer or more recent period.",
     "party": "Party",
     "sections": {
+      "map": "The pollster map",
       "houseEffects": "House effects",
       "houseEffectsText": "How much higher or lower each firm shows a party, compared with the other firms polling at the same time. Orange is higher, teal is lower. Only differences that are larger than their margin are coloured, the rest could easily be random.",
       "drift": "Changes over time",
@@ -305,7 +306,21 @@
         "phone": "Phone",
         "ivr": "IVR",
         "online": "Online"
-      }
+      },
+      "summaryTitle": "Compared with the other firms, {firm} usually shows:",
+      "nothingSignificant": "Nothing clearly different. Its differences are small enough to be random.",
+      "higher": "{points} points higher",
+      "lower": "{points} points lower",
+      "showsHigher": "Shows the {party} {points} points higher than the other firms",
+      "showsLower": "Shows the {party} {points} points lower than the other firms",
+      "showsSame": "Shows the {party} the same as the other firms",
+      "mapText": "Every bubble is a polling firm, and larger ones published more polls. Where it lands depends on how it shows the {first} and the {second}, compared with other firms polling at the same time. Firms in the dashed box are within {range} point of the others for both parties.",
+      "mapHint": "The middle isn’t the right answer, it’s only where most firms agree. Hollow bubbles could easily be random, and the lines on {firm} show its margin.",
+      "mapOne": "Shows the {higher} higher and the {lower} lower",
+      "mapBothHigher": "Shows both higher",
+      "mapBothLower": "Shows both lower",
+      "mapAxis": "{party}, compared with other firms (points)",
+      "totalPolls": "{count} polls published"
     },
     "selectHint": "Select a firm to highlight it in every graph."
   },

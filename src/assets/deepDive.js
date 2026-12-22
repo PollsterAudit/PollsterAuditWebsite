@@ -3,6 +3,8 @@
 const minDriftPolls = 5;
 const minMethodFirms = 2; // Otherwise it would only be the house effect of a single firm
 const maxMatrixFirms = 15; // Any more than this isn't readable
+const mapAxisSize = 56; // Pixels
+const similarRange = 1; // Differences smaller than this many points are shown as being close to the other firms
 
 let selectedParty = null;
 
@@ -21,6 +23,35 @@ function getTimeScale(ink) {
         grid: { color: ink.grid }
     };
 }
+
+// The area of the bubble is based on the number of polls
+function getBubbleSize(firm, firms, largest = 26) {
+    const mostPolls = Math.max(...firms.map(other => other.polls.length));
+    const scale = window.innerWidth < 768 ? 0.6 : 1;
+    return Math.max(largest * scale * Math.sqrt(firm.polls.length / mostPolls), 7 * scale);
+}
+
+// E.x. Abacus Data shows the CPC 3.4 points higher than the other firms
+function describeHouseEffect(firm, party) {
+    const value = firm.houseEffects[party].value;
+    const points = formatNumber(Math.abs(value));
+    const text = points === formatNumber(0) ? deepDiveText.showsSame :
+        value > 0 ? deepDiveText.showsHigher : deepDiveText.showsLower;
+    return fillText(text, { firm: firm.name, party: getPartyLabel(party), points });
+}
+
+// Selects the firm when clicking on its point. The points need to have a firm
+const selectOnClick = {
+    onClick: (event, elements, chart) => {
+        const firm = elements.length === 0 ? null : chart.data.datasets[elements[0].datasetIndex].data[elements[0].index].firm;
+        if (firm) {
+            selectFirm(firm.name);
+        }
+    },
+    onHover: (event, elements) => {
+        event.native.target.style.cursor = elements.length === 0 ? "" : "pointer";
+    }
+};
 //endregion
 
 //region statistics
@@ -74,6 +105,113 @@ function getFirmStatistics(data, parties, differences, leadingParties) {
 //endregion
 
 //region charts
+// Lists the differences of the selected firm that are larger than their margin
+function drawSummary(firm, parties) {
+    const colors = getChartColors();
+    const badges = parties.filter(party => isSignificant(firm.houseEffects[party]))
+        .sort((a, b) => Math.abs(firm.houseEffects[b].value) - Math.abs(firm.houseEffects[a].value))
+        .map(party => {
+            const value = firm.houseEffects[party].value;
+            const badge = createElement("span", { className: "difference-badge" }, [
+                createElement("strong", { text: getPartyLabel(party) }),
+                ` ${value > 0 ? "▲" : "▼"} ` + fillText(value > 0 ? deepDiveText.higher : deepDiveText.lower, {
+                    points: formatNumber(Math.abs(value))
+                })
+            ]);
+            badge.style.backgroundColor = `rgba(${value > 0 ? colors.above : colors.below}, 0.3)`;
+            return badge;
+        });
+    document.getElementById("firmSummary").replaceChildren(
+        ...(badges.length === 0 ? [deepDiveText.nothingSignificant] : badges)
+    );
+}
+
+// Places the firms based on how they show the 2 leading parties
+function drawMapChart(firms, parties, leadingParties, selectedFirm) {
+    const ink = getInk();
+    // Always uses the same order, so that the axes don't swap when another party takes the lead
+    const [yParty, xParty] = parties.filter(party => leadingParties.includes(party));
+    const shown = firms.filter(firm => firm.houseEffects[xParty].value !== null && firm.houseEffects[yParty].value !== null)
+        .sort((a, b) => b.polls.length - a.polls.length); // Smaller bubbles are drawn on top
+    document.getElementById("mapSection").classList.toggle("d-none", shown.length === 0);
+    if (shown.length === 0) {
+        return;
+    }
+    const points = shown.map(firm => ({
+        x: firm.houseEffects[xParty].value, y: firm.houseEffects[yParty].value, r: getBubbleSize(firm, shown), firm
+    }));
+    const limit = Math.ceil(Math.max(...points.flatMap(({ x, y }) => [Math.abs(x), Math.abs(y)]), 2) + 0.3);
+    const xColor = getPartyColor(xParty), yColor = getPartyColor(yParty);
+    const getColor = ({ x, y }) => x < 0 && y > 0 ? yColor : x > 0 && y < 0 ? xColor : ink.muted;
+    const isFilled = firm => isSignificant(firm.houseEffects[xParty]) || isSignificant(firm.houseEffects[yParty]);
+    const selected = points.find(point => point.firm.name === selectedFirm);
+    const names = { x: getPartyLabel(xParty), y: getPartyLabel(yParty) };
+    const colors = points.map(getColor);
+
+    // Both axes need to be the same length, otherwise the differences of one party would look larger than the other's
+    const getMapScale = party => {
+        const scale = getDifferenceScale(ink, fillText(deepDiveText.mapAxis, { party }));
+        return {
+            ...scale, min: -limit, max: limit,
+            ticks: { ...scale.ticks, stepSize: limit > 4 ? 2 : 1, includeBounds: false, maxRotation: 0 },
+            afterFit: axis => { axis[axis.isHorizontal() ? "height" : "width"] = mapAxisSize; }
+        };
+    };
+
+    drawChart("mapChart", {
+        type: "bubble",
+        data: {
+            datasets: [{
+                data: points,
+                clip: false,
+                backgroundColor: points.map((point, i) => isFilled(point.firm) ? colors[i] + "CC" : ink.surface),
+                borderColor: points.map((point, i) => point === selected ? ink.text : isFilled(point.firm) ? ink.surface : colors[i]),
+                borderWidth: points.map(point => point === selected ? 3 : isFilled(point.firm) ? 1 : 2),
+                hoverRadius: 2
+            }],
+            regions: [
+                { x: [-limit, 0], y: [0, limit], color: yColor + "40", text: fillText(deepDiveText.mapOne, { higher: names.y, lower: names.x }) },
+                { x: [0, limit], y: [-limit, 0], color: xColor + "40", alignX: "right", alignY: "bottom",
+                    text: fillText(deepDiveText.mapOne, { higher: names.x, lower: names.y }) },
+                { x: [0, limit], y: [0, limit], color: ink.region, alignX: "right", text: deepDiveText.mapBothHigher },
+                { x: [-limit, 0], y: [-limit, 0], color: ink.region, alignY: "bottom", text: deepDiveText.mapBothLower },
+                { x: [-similarRange, similarRange], y: [-similarRange, similarRange], color: ink.region, isBox: true }
+            ],
+            labels: points.map((point, index) => ({ index, text: point.firm.name, isSelected: point === selected }))
+                // Firms that are further away are more important
+                .sort((a, b) => b.isSelected - a.isSelected ||
+                    Math.hypot(points[b.index].x, points[b.index].y) - Math.hypot(points[a.index].x, points[a.index].y)),
+            crosshair: selected && {
+                x: selected.x, y: selected.y,
+                xMargin: selected.firm.houseEffects[xParty].margin, yMargin: selected.firm.houseEffects[yParty].margin
+            }
+        },
+        options: {
+            ...selectOnClick,
+            scales: {
+                x: getMapScale(names.x),
+                y: getMapScale(names.y)
+            },
+            layout: { autoPadding: false, padding: { top: 10, right: 10 } },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    displayColors: false,
+                    callbacks: {
+                        title: items => items[0]?.raw.firm.name,
+                        label: ({ raw: { firm } }) => [
+                            describeHouseEffect(firm, yParty), describeHouseEffect(firm, xParty),
+                            isFilled(firm) ? deepDiveText.significant : deepDiveText.notSignificant,
+                            fillText(deepDiveText.totalPolls, { count: firm.polls.length })
+                        ]
+                    }
+                }
+            }
+        },
+        plugins: [annotationsPlugin]
+    });
+}
+
 function drawHouseEffectTable(firms, parties, leadingParties, selectedFirm) {
     const colors = getChartColors();
     const createCell = houseEffect => {
@@ -479,7 +617,8 @@ function drawDeepDive() {
 
     document.querySelectorAll("[data-text]").forEach(element => {
         element.textContent = fillText(deepDiveText[element.dataset.text], {
-            firm: selectedFirm, party: selectedParty, first: leadingParties[0], second: leadingParties[1]
+            firm: selectedFirm, party: selectedParty, first: leadingParties[0], second: leadingParties[1],
+            range: similarRange
         });
     });
     const excluded = allFirms.filter(firm => !firms.includes(firm)).map(firm => firm.name);
@@ -487,6 +626,8 @@ function drawDeepDive() {
         fillText(deepDiveText.excluded, { firms: excluded.join(", ") });
 
     const loadedData = generateDataset();
+    drawSummary(firms.find(firm => firm.name === selectedFirm), parties);
+    drawMapChart(firms, parties, leadingParties, selectedFirm);
     drawHouseEffectTable(firms, parties, leadingParties, selectedFirm);
     drawIntervalChart(
         "partyChart", firms.map(firm => ({ name: firm.name, houseEffect: firm.houseEffects[selectedParty] })),
