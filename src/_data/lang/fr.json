@@ -274,6 +274,8 @@
       "radarEmpty": "La firme sélectionnée n’a pas assez de résultats pour être comparée à une autre firme.",
       "fingerprints": "Empreintes",
       "fingerprintsText": "Chaque firme a sa propre forme. L’orange dépasse de l’anneau : la firme place ce parti plus haut que les autres. Le turquoise manque à l’anneau : c’est plus bas. Les firmes d’accord avec les autres ressemblent à un simple anneau. Sélectionnez-en une pour la comparer.",
+      "style": "Constantes ou imprévisibles?",
+      "styleText": "Les firmes plus à droite sont plus différentes des autres. Celles plus haut ont des résultats qui varient plus d’un sondage à l’autre. Les zones sont séparées au milieu du groupe, donc elles comparent seulement ces firmes entre elles. Les firmes avec peu de sondages peuvent sembler plus différentes qu’elles ne le sont, puisque quelques sondages inhabituels suffisent à les déplacer.",
       "houseEffects": "Effets maison",
       "houseEffectsText": "À quel point chaque firme place un parti plus haut ou plus bas que les autres firmes qui sondaient au même moment. L’orange est plus haut, le turquoise est plus bas. Seules les différences plus grandes que leur marge sont colorées, les autres pourraient facilement être dues au hasard.",
       "drift": "Évolution dans le temps",
@@ -333,7 +335,15 @@
       "compareWith": "Comparer {firm} avec",
       "mostDifferent": "{firm} (la plus différente)",
       "otherFirms": "Autres firmes",
-      "radarSummary": "{a} et {b} sont le plus en désaccord sur le {party} : {points} points les séparent."
+      "radarSummary": "{a} et {b} sont le plus en désaccord sur le {party} : {points} points les séparent.",
+      "styleX": "Différence moyenne avec les autres firmes (points) →",
+      "styleY": "Variation des résultats →",
+      "styleSimilarSteady": "Comme les autres, et constantes",
+      "styleDifferentSteady": "Différentes, mais constantes",
+      "styleSimilarVaried": "Comme les autres, mais plus variables",
+      "styleDifferentVaried": "Différentes, et plus variables",
+      "styleGap": "À {points} points des autres firmes en moyenne",
+      "styleSpread": "Variation de {ratio}× celle d’échantillons aléatoires"
     },
     "selectHint": "Sélectionnez une firme pour la mettre en évidence dans tous les graphiques."
   },
@@ -480,7 +490,8 @@
         "after": [
           "Un sondage est comparé seulement s’il y a au moins 5 sondages de 2 autres firmes autour de lui, et un effet maison demande au moins 3 de ces comparaisons. Chaque élection est calculée séparément. La catégorie Autres n’a pas d’effet maison, puisqu’elle ne regroupe pas les mêmes partis pour chaque firme.",
           "Pourquoi ne pas utiliser la moyenne de toute la période? Si l’appui à un parti augmente après qu’une firme a arrêté de sonder, cette firme semblerait biaisée même si tous ses sondages étaient justes.",
-          "Nous avons choisi 21 jours en testant des périodes de 7 à 60 jours sur tous les sondages depuis l’élection de 2019. C’est assez court pour suivre les changements rapides d’opinion, et assez long pour avoir d’autres sondages à comparer."
+          "Nous avons choisi 21 jours en testant des périodes de 7 à 60 jours sur tous les sondages depuis l’élection de 2019. C’est assez court pour suivre les changements rapides d’opinion, et assez long pour avoir d’autres sondages à comparer.",
+          "La page Plongée profonde montre aussi à quel point une firme est différente dans l’ensemble. C’est la taille moyenne de ses effets maison, qu’ils soient plus hauts ou plus bas."
         ]
       },
       {

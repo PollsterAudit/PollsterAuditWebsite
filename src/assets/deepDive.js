@@ -3,6 +3,7 @@
 const minDriftPolls = 5;
 const minMethodFirms = 2; // Otherwise it would only be the house effect of a single firm
 const maxMatrixFirms = 15; // Any more than this isn't readable
+const minStyleFirms = 4; // Otherwise the regions would be meaningless
 const mapAxisSize = 56; // Pixels
 const similarRange = 1; // Differences smaller than this many points are shown as being close to the other firms
 
@@ -186,6 +187,82 @@ function drawRadarChart(firms, parties, selectedFirm, isAnimated) {
     }, null, isAnimated);
 }
 
+/**
+ * Compares how different a firm is with how much its results vary. <br>
+ * The regions are split at the median, so they're only relative to the other firms
+ */
+function drawStyleChart(firms, parties, selectedFirm) {
+    const ink = getInk();
+    const { above, below, accent } = getChartColors();
+    const points = firms.filter(firm => firm.spread.ratio !== null).sort((a, b) => b.polls.length - a.polls.length).map(firm => ({
+        x: getMean(parties.map(party => firm.houseEffects[party].value).filter(hasValue).map(Math.abs)), y: firm.spread.ratio, firm
+    })).map((point, i, points) => ({ ...point, r: getBubbleSize(point.firm, points.map(({ firm }) => firm)) }));
+    document.getElementById("styleSection").classList.toggle("d-none", points.length < minStyleFirms);
+    if (points.length < minStyleFirms) {
+        return;
+    }
+    const isSelected = point => point.firm.name === selectedFirm;
+    const splitX = getMedian(points.map(point => point.x)), splitY = getMedian(points.map(point => point.y));
+    const maxX = Math.max(...points.map(point => point.x)) * 1.25;
+    const values = points.map(point => point.y);
+    const padding = Math.max((Math.max(...values) - Math.min(...values)) * 0.35, 0.2);
+    const minY = Math.min(...values) - padding, maxY = Math.max(...values) + padding;
+
+    drawChart("styleChart", {
+        type: "bubble",
+        data: {
+            datasets: [{
+                data: points,
+                clip: false,
+                backgroundColor: accent + "BB",
+                borderColor: points.map(point => isSelected(point) ? ink.text : ink.surface),
+                borderWidth: points.map(point => isSelected(point) ? 3 : 1),
+                hoverRadius: 2
+            }],
+            regions: [
+                { x: [0, splitX], y: [minY, splitY], color: `rgba(${below}, 0.2)`, alignY: "bottom", text: deepDiveText.styleSimilarSteady },
+                { x: [splitX, maxX], y: [minY, splitY], color: accent + "2E", alignX: "right", alignY: "bottom", text: deepDiveText.styleDifferentSteady },
+                { x: [0, splitX], y: [splitY, maxY], color: ink.region, text: deepDiveText.styleSimilarVaried },
+                { x: [splitX, maxX], y: [splitY, maxY], color: `rgba(${above}, 0.2)`, alignX: "right", text: deepDiveText.styleDifferentVaried }
+            ],
+            labels: points.map((point, index) => ({ index, text: point.firm.name, isSelected: isSelected(point) }))
+                .sort((a, b) => b.isSelected - a.isSelected)
+        },
+        options: {
+            ...selectOnClick,
+            scales: {
+                x: {
+                    min: 0, max: maxX,
+                    title: { display: true, text: deepDiveText.styleX, color: ink.muted },
+                    ticks: { color: ink.muted, includeBounds: false, callback: value => formatNumber(value) },
+                    grid: { color: ink.grid }
+                },
+                y: {
+                    min: minY, max: maxY,
+                    title: { display: true, text: deepDiveText.styleY, color: ink.muted },
+                    ticks: { color: ink.muted, includeBounds: false, callback: value => `${formatNumber(value)}×` },
+                    grid: { color: ink.grid }
+                }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    displayColors: false,
+                    callbacks: {
+                        title: items => items[0]?.raw.firm.name,
+                        label: ({ raw: { x, y, firm } }) => [
+                            fillText(deepDiveText.styleGap, { points: formatNumber(x) }),
+                            fillText(deepDiveText.styleSpread, { ratio: formatNumber(y) }),
+                            fillText(deepDiveText.totalPolls, { count: firm.polls.length })
+                        ]
+                    }
+                }
+            }
+        },
+        plugins: [annotationsPlugin]
+    });
+}
+
 function createSvgElement(tag, attributes, children = []) {
     const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
     Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
@@ -340,7 +417,7 @@ function drawMapChart(firms, parties, leadingParties, selectedFirm) {
                 x: getMapScale(names.x),
                 y: getMapScale(names.y)
             },
-            layout: { autoPadding: false, padding: { top: 10, right: 10 } },
+            layout: { autoPadding: false, padding: { top: 24, right: 24 } },
             plugins: {
                 legend: { display: false },
                 tooltip: {
@@ -876,6 +953,7 @@ function drawDeepDive() {
     drawPartiesChart(firms, parties, selectedFirm);
     drawRadarChart(firms, parties, selectedFirm, isAnimated);
     drawFingerprints(firms, parties, selectedFirm);
+    drawStyleChart(firms, parties, selectedFirm);
     drawHouseEffectTable(firms, parties, leadingParties, selectedFirm);
     drawIntervalChart(
         "partyChart", firms.map(firm => ({ name: firm.name, houseEffect: firm.houseEffects[selectedParty] })),

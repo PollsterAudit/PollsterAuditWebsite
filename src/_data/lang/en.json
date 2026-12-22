@@ -274,6 +274,8 @@
       "radarEmpty": "The selected firm doesn’t have enough results to be compared with another firm.",
       "fingerprints": "Fingerprints",
       "fingerprintsText": "Every firm has its own shape. Orange sticks out of the ring, so the firm shows that party higher than the others. Teal is missing from the ring, so it’s lower. Firms that agree with everyone else look like a plain ring. Select one to compare it.",
+      "style": "Steady or all over the place?",
+      "styleText": "Firms further to the right are more different from the others. Firms further up have results that vary more from one poll to the next. The regions are split in the middle of the group, so they only compare these firms with each other. Firms with few polls can look more different than they are, since a few unusual polls are enough to move them.",
       "houseEffects": "House effects",
       "houseEffectsText": "How much higher or lower each firm shows a party, compared with the other firms polling at the same time. Orange is higher, teal is lower. Only differences that are larger than their margin are coloured, the rest could easily be random.",
       "drift": "Changes over time",
@@ -333,7 +335,15 @@
       "compareWith": "Compare {firm} with",
       "mostDifferent": "{firm} (most different)",
       "otherFirms": "Other firms",
-      "radarSummary": "{a} and {b} disagree the most about the {party}: they’re {points} points apart."
+      "radarSummary": "{a} and {b} disagree the most about the {party}: they’re {points} points apart.",
+      "styleX": "Average difference with other firms (points) →",
+      "styleY": "How much the results vary →",
+      "styleSimilarSteady": "Like the others, and steady",
+      "styleDifferentSteady": "Different, but steady",
+      "styleSimilarVaried": "Like the others, but varies more",
+      "styleDifferentVaried": "Different, and varies more",
+      "styleGap": "{points} points away from the other firms on average",
+      "styleSpread": "Varies {ratio}× as much as random samples should"
     },
     "selectHint": "Select a firm to highlight it in every graph."
   },
@@ -480,7 +490,8 @@
         "after": [
           "A poll only gets compared when there are at least 5 polls from 2 other firms around it, and a house effect needs at least 3 of those comparisons. Each election is calculated separately. Others doesn’t have a house effect, since it isn’t made up of the same parties for every firm.",
           "Why not use the average of the entire period? If support for a party goes up after a firm stopped polling, that firm would look biased even if all of its polls were right.",
-          "We picked 21 days by testing windows from 7 to 60 days on every poll since the 2019 election. It’s short enough to follow quick changes in opinion, and long enough to have other polls to compare with."
+          "We picked 21 days by testing windows from 7 to 60 days on every poll since the 2019 election. It’s short enough to follow quick changes in opinion, and long enough to have other polls to compare with.",
+          "The deep dive page also shows how different a firm is overall. That’s the average size of its house effects, no matter if they’re higher or lower."
         ]
       },
       {
