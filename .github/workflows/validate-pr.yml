@@ -22,7 +22,9 @@ jobs:
           bundler-cache: true
           cache-version: 1
       - name: Check JavaScript syntax
-        run: node --check src/assets/main.js
+        run: for file in main stats; do node --check "src/assets/$file.js" || exit 1; done
+      - name: Test the statistics
+        run: node --test tests/*.test.js
       - name: Build with Jekyll
         run: bundle exec jekyll build
         env:

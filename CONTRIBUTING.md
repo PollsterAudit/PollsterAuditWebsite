@@ -27,7 +27,9 @@ The local website uses the live API, so you don't need to run it yourself.
 | `src/_includes`      | Parts shared by every page, like the navbar & footer          |
 | `src/_data/lang`     | Translations                                                  |
 | `src/assets/main.js` | Loads the data from the API, and draws the charts             |
+| `src/assets/stats.js` | The statistics used to compare polling firms                  |
 | `src/assets/lang.js` | Makes translations available to `main.js`                     |
+| `tests`              | Tests for the statistics, run `node --test tests/*.test.js`   |
 
 ## Translations
 
