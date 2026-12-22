@@ -269,6 +269,11 @@
     "sections": {
       "map": "La carte des sondeurs",
       "parties": "Toutes les firmes, tous les partis",
+      "radar": "Face à face",
+      "radarText": "L’anneau pointillé est ce que montrent les autres firmes. Quand une forme en sort, la firme place ce parti plus haut. Quand elle est à l’intérieur, elle place ce parti plus bas. Seuls les partis pour lesquels les deux firmes ont des résultats sont montrés.",
+      "radarEmpty": "La firme sélectionnée n’a pas assez de résultats pour être comparée à une autre firme.",
+      "fingerprints": "Empreintes",
+      "fingerprintsText": "Chaque firme a sa propre forme. L’orange dépasse de l’anneau : la firme place ce parti plus haut que les autres. Le turquoise manque à l’anneau : c’est plus bas. Les firmes d’accord avec les autres ressemblent à un simple anneau. Sélectionnez-en une pour la comparer.",
       "houseEffects": "Effets maison",
       "houseEffectsText": "À quel point chaque firme place un parti plus haut ou plus bas que les autres firmes qui sondaient au même moment. L’orange est plus haut, le turquoise est plus bas. Seules les différences plus grandes que leur marge sont colorées, les autres pourraient facilement être dues au hasard.",
       "drift": "Évolution dans le temps",
@@ -324,7 +329,11 @@
       "totalPolls": "{count} sondages publiés",
       "partiesText": "Chaque bulle est encore une firme, cette fois pour chaque parti. Plus elle est haute, plus la firme montre d’appuis à ce parti par rapport aux autres. La ligne pointillée suit {firm}. Si elle reste au milieu, la firme est d’accord avec les autres. Les bulles vides pourraient facilement être dues au hasard.",
       "regionHigher": "Placé plus haut que par les autres firmes",
-      "regionLower": "Placé plus bas que par les autres firmes"
+      "regionLower": "Placé plus bas que par les autres firmes",
+      "compareWith": "Comparer {firm} avec",
+      "mostDifferent": "{firm} (la plus différente)",
+      "otherFirms": "Autres firmes",
+      "radarSummary": "{a} et {b} sont le plus en désaccord sur le {party} : {points} points les séparent."
     },
     "selectHint": "Sélectionnez une firme pour la mettre en évidence dans tous les graphiques."
   },

@@ -4,15 +4,15 @@ const charts = {};
 
 function getInk() {
     return theme === "dark" ?
-        { text: "#dee2e6", muted: "#adb5bd", grid: "#FFFFFF22", zero: "#FFFFFF99", surface: "#212529", dim: "#ADB5BD55", region: "#ADB5BD14" } :
-        { text: "#212529", muted: "#6c757d", grid: "#0000001A", zero: "#00000099", surface: "#ffffff", dim: "#6C757D55", region: "#6C757D14" };
+        { text: "#dee2e6", muted: "#adb5bd", grid: "#FFFFFF22", zero: "#FFFFFF99", surface: "#212529", dim: "#ADB5BD55", region: "#ADB5BD14", fingerprint: "#495057" } :
+        { text: "#212529", muted: "#6c757d", grid: "#0000001A", zero: "#00000099", surface: "#ffffff", dim: "#6C757D55", region: "#6C757D14", fingerprint: "#dee2e6" };
 }
 
 // These can't be red or blue, since those would be seen as a party
 function getChartColors() {
     return theme === "dark" ?
-        { above: "217, 131, 36", below: "31, 163, 150", accent: "#338ced", methods: ["#338ced", "#e76624", "#00a888"] } :
-        { above: "184, 101, 10", below: "0, 145, 127", accent: "#257de0", methods: ["#257de0", "#f47230", "#00b894"] };
+        { above: "217, 131, 36", below: "31, 163, 150", accent: "#338ced", methods: ["#338ced", "#e76624", "#00a888"], versus: ["#338ced", "#e76624"] } :
+        { above: "184, 101, 10", below: "0, 145, 127", accent: "#257de0", methods: ["#257de0", "#f47230", "#00b894"], versus: ["#257de0", "#f47230"] };
 }
 
 function formatNumber(value, digits = 1) {
@@ -52,7 +52,7 @@ function createElement(tag, { text, className, title } = {}, children = []) {
 }
 
 // Creates the chart, or updates it if it already exists
-function drawChart(id, config, height = null) {
+function drawChart(id, config, height = null, isAnimated = false) {
     const canvas = document.getElementById(id);
     if (height !== null) {
         canvas.parentElement.style.height = `${height}px`;
@@ -69,7 +69,7 @@ function drawChart(id, config, height = null) {
     } else {
         chart.data = config.data;
         chart.options = config.options;
-        chart.update('none');
+        chart.update(isAnimated ? undefined : 'none');
     }
 }
 

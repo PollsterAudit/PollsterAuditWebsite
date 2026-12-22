@@ -66,6 +66,25 @@ scripts: # Loaded before main.js
         </section>
 
         <div class="row">
+            <section class="col-lg-6 mb-5">
+                <h4>{% t 'sections.radar' %}</h4>
+                <p>{% t 'sections.radarText' %}</p>
+                <div id="radarContent">
+                    <label class="form-label small mb-1" for="compareSelector" data-text="compareWith"></label>
+                    <select id="compareSelector" class="form-select mb-3"></select>
+                    <p id="radarSummary" class="fs-5" aria-live="polite"></p>
+                    <div class="chart-wrapper" style="height: 460px"><canvas id="radarChart"></canvas></div>
+                </div>
+                <p id="radarEmpty" class="text-secondary d-none">{% t 'sections.radarEmpty' %}</p>
+            </section>
+            <section id="fingerprintSection" class="col-lg-6 mb-5">
+                <h4>{% t 'sections.fingerprints' %}</h4>
+                <p>{% t 'sections.fingerprintsText' %}</p>
+                <div id="fingerprints"></div>
+            </section>
+        </div>
+
+        <div class="row">
             <section class="col-lg mb-5">
                 <h4 data-text="partyTitle"></h4>
                 <p data-text="partyText"></p>

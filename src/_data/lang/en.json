@@ -269,6 +269,11 @@
     "sections": {
       "map": "The pollster map",
       "parties": "Every firm, every party",
+      "radar": "Head to head",
+      "radarText": "The dashed ring is what the other firms show. When a shape goes outside of it, the firm shows that party higher. When it goes inside, it shows that party lower. Only the parties that both firms have results for are shown.",
+      "radarEmpty": "The selected firm doesn’t have enough results to be compared with another firm.",
+      "fingerprints": "Fingerprints",
+      "fingerprintsText": "Every firm has its own shape. Orange sticks out of the ring, so the firm shows that party higher than the others. Teal is missing from the ring, so it’s lower. Firms that agree with everyone else look like a plain ring. Select one to compare it.",
       "houseEffects": "House effects",
       "houseEffectsText": "How much higher or lower each firm shows a party, compared with the other firms polling at the same time. Orange is higher, teal is lower. Only differences that are larger than their margin are coloured, the rest could easily be random.",
       "drift": "Changes over time",
@@ -324,7 +329,11 @@
       "totalPolls": "{count} polls published",
       "partiesText": "Every bubble is a firm again, this time for each party. The higher it is, the more support the firm shows for that party compared with the others. The dotted line follows {firm}. If it stays in the middle, the firm agrees with the others. Hollow bubbles could easily be random.",
       "regionHigher": "Shown higher than by the other firms",
-      "regionLower": "Shown lower than by the other firms"
+      "regionLower": "Shown lower than by the other firms",
+      "compareWith": "Compare {firm} with",
+      "mostDifferent": "{firm} (most different)",
+      "otherFirms": "Other firms",
+      "radarSummary": "{a} and {b} disagree the most about the {party}: they’re {points} points apart."
     },
     "selectHint": "Select a firm to highlight it in every graph."
   },

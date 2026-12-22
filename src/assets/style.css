@@ -135,6 +135,30 @@ canvas {
     padding: 0.35rem 0.75rem;
     border-radius: 2rem;
 }
+#fingerprints {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 0.75rem;
+}
+.fingerprint {
+    padding: 0.5rem 0.25rem;
+    border: 2px solid transparent;
+    border-radius: 0.75rem;
+    background-color: var(--bs-tertiary-bg);
+    color: var(--bs-body-color);
+    font-size: 0.9rem;
+}
+.fingerprint:hover, .fingerprint:focus-visible {
+    border-color: var(--bs-secondary);
+}
+.fingerprint.active {
+    border-color: var(--bs-body-color);
+    font-weight: bold;
+}
+.fingerprint svg {
+    display: block;
+    width: 100%;
+}
 .heatmap {
     font-size: 0.9rem;
 }

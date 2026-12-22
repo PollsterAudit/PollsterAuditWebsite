@@ -7,6 +7,7 @@ const mapAxisSize = 56; // Pixels
 const similarRange = 1; // Differences smaller than this many points are shown as being close to the other firms
 
 let selectedParty = null;
+let comparedFirm = null; // Uses the most different firm when it isn't set
 
 //region helpers
 // Charts that have a date axis, so that they follow the date range
@@ -105,6 +106,153 @@ function getFirmStatistics(data, parties, differences, leadingParties) {
 //endregion
 
 //region charts
+function getRadarLimit(firms, parties) {
+    return Math.ceil(Math.max(...firms.flatMap(firm => parties.map(party => Math.abs(firm.houseEffects[party].value ?? 0))), 2));
+}
+
+// Compares the selected firm with another one
+function drawRadarChart(firms, parties, selectedFirm, isAnimated) {
+    const ink = getInk();
+    const firm = firms.find(firm => firm.name === selectedFirm);
+    const others = firms.map(other => ({ other, gap: other === firm ? null : getFirmGap(firm, other, parties) }))
+        .filter(({ gap }) => gap !== null).sort((a, b) => b.gap - a.gap).map(({ other }) => other);
+    document.getElementById("radarContent").classList.toggle("d-none", others.length === 0);
+    document.getElementById("radarEmpty").classList.toggle("d-none", others.length !== 0);
+    if (others.length === 0) {
+        return;
+    }
+    const compared = others.find(other => other.name === comparedFirm) ?? others[0];
+    const names = others.map(other => other.name);
+    updateSelector("compareSelector", [...names].sort((a, b) => a.localeCompare(b)), name =>
+        name === names[0] ? fillText(deepDiveText.mostDifferent, { firm: name }) : name, compared.name);
+
+    // Only the parties that both of them have results for, since 0 would mean that it's the same as the other firms
+    const shown = parties.filter(party => firm.houseEffects[party].value !== null && compared.houseEffects[party].value !== null);
+    const getGap = party => Math.abs(firm.houseEffects[party].value - compared.houseEffects[party].value);
+    const furthest = [...shown].sort((a, b) => getGap(b) - getGap(a))[0];
+    document.getElementById("radarSummary").textContent = fillText(deepDiveText.radarSummary, {
+        a: firm.name, b: compared.name, party: getPartyLabel(furthest), points: formatNumber(getGap(furthest))
+    });
+
+    const limit = getRadarLimit(firms, parties);
+    const colors = getChartColors().versus;
+    drawChart("radarChart", {
+        type: "radar",
+        data: {
+            labels: shown.map(getPartyLabel),
+            datasets: [firm, compared].map((firm, i) => ({
+                label: firm.name,
+                data: shown.map(party => firm.houseEffects[party].value),
+                firm,
+                borderColor: colors[i],
+                backgroundColor: colors[i] + "40",
+                pointBackgroundColor: colors[i],
+                pointRadius: 5,
+                pointHoverRadius: 7,
+                borderWidth: 3
+            })).concat({
+                label: deepDiveText.otherFirms,
+                data: shown.map(() => 0),
+                borderColor: ink.text,
+                borderDash: [4, 4],
+                borderWidth: 2,
+                backgroundColor: "transparent",
+                pointRadius: 0,
+                pointHitRadius: 0
+            })
+        },
+        options: {
+            interaction: { mode: "index", intersect: false },
+            scales: {
+                r: {
+                    min: -limit,
+                    max: limit,
+                    ticks: { stepSize: limit / 2, color: ink.muted, backdropColor: "transparent", callback: value => value === limit ? formatDifference(value) : "" },
+                    grid: { color: ink.grid },
+                    angleLines: { color: ink.grid },
+                    pointLabels: { color: ink.text, font: { size: 15, weight: "bold" } }
+                }
+            },
+            plugins: {
+                legend: { labels: { color: ink.text } },
+                tooltip: {
+                    filter: item => item.datasetIndex < 2,
+                    callbacks: {
+                        label: item => `${item.dataset.label}: ${formatHouseEffect(item.dataset.firm.houseEffects[shown[item.dataIndex]])}`
+                    }
+                }
+            }
+        }
+    }, null, isAnimated);
+}
+
+function createSvgElement(tag, attributes, children = []) {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+    element.append(...children);
+    return element;
+}
+
+/**
+ * Draws a small radar for each firm. The ring is what the other firms show, so anything outside of it is higher,
+ * and anything missing from it is lower
+ */
+function drawFingerprints(firms, parties, selectedFirm) {
+    const ink = getInk();
+    const { above, below } = getChartColors();
+    const limit = getRadarLimit(firms, parties);
+    const radius = 50;
+    const getPoint = (party, value) => {
+        const angle = 2 * Math.PI * parties.indexOf(party) / parties.length;
+        const distance = radius * (value + limit) / (2 * limit);
+        return [Math.sin(angle) * distance, -Math.cos(angle) * distance].map(position => position.toFixed(1)).join(",");
+    };
+
+    const fingerprints = firms.map((firm, i) => {
+        // Parties without a result are skipped, instead of looking like they're the same as the other firms
+        const shown = parties.filter(party => firm.houseEffects[party].value !== null);
+        if (shown.length < 3) {
+            return null;
+        }
+        const ring = shown.map(party => getPoint(party, 0)).join(" ");
+        const shape = shown.map(party => getPoint(party, firm.houseEffects[party].value)).join(" ");
+        const clip = `fingerprint-ring-${i}`;
+        const svg = createSvgElement("svg", { viewBox: "-68 -62 136 124", "aria-hidden": "true" }, [
+            createSvgElement("clipPath", { id: clip }, [createSvgElement("polygon", { points: ring })]),
+            ...shown.map(party => {
+                const [x, y] = getPoint(party, limit).split(",");
+                return createSvgElement("line", { x1: 0, y1: 0, x2: x, y2: y, stroke: ink.grid });
+            }),
+            createSvgElement("polygon", { points: shape, fill: `rgb(${above})` }),
+            createSvgElement("polygon", { points: ring, fill: `rgb(${below})` }),
+            createSvgElement("polygon", { points: shape, fill: ink.fingerprint, "clip-path": `url(#${clip})` }),
+            createSvgElement("polygon", { points: ring, fill: "none", stroke: ink.text, "stroke-dasharray": "3 2" }),
+            createSvgElement("polygon", { points: shape, fill: "none", stroke: ink.text, "stroke-width": 1.5, "stroke-linejoin": "round" }),
+            ...shown.map(party => {
+                const [x, y] = getPoint(party, limit * 1.2).split(",");
+                const label = createSvgElement("text", {
+                    x, y, fill: ink.muted, "font-size": 9, "text-anchor": "middle", "dominant-baseline": "middle"
+                });
+                label.textContent = getPartyLabel(party);
+                return label;
+            })
+        ]);
+        const button = createElement("button", {
+            className: `fingerprint ${firm.name === selectedFirm ? "active" : ""}`,
+            title: shown.map(party => `${getPartyLabel(party)} ${formatHouseEffect(firm.houseEffects[party])}`).join("\n")
+        }, [svg, createElement("span", { text: firm.name })]);
+        button.type = "button";
+        button.setAttribute("aria-pressed", firm.name === selectedFirm);
+        button.addEventListener("click", () => {
+            selectFirm(firm.name);
+            document.querySelector(".fingerprint.active")?.focus({ preventScroll: true }); // The buttons get recreated
+        });
+        return button;
+    }).filter(button => button !== null);
+    document.getElementById("fingerprintSection").classList.toggle("d-none", fingerprints.length === 0);
+    document.getElementById("fingerprints").replaceChildren(...fingerprints);
+}
+
 // Lists the differences of the selected firm that are larger than their margin
 function drawSummary(firm, parties) {
     const colors = getChartColors();
@@ -663,6 +811,8 @@ function selectFirm(name) {
     selector.dispatchEvent(new Event("change")); // Handled in main.js, same as the homepage
 }
 
+let lastSelection = null;
+
 // Gets called every time the date range, data, firm, or theme changes
 function drawDeepDive() {
     const container = document.getElementById("deepDive");
@@ -715,10 +865,17 @@ function drawDeepDive() {
     document.getElementById("excludedFirms").textContent = excluded.length === 0 ? "" :
         fillText(deepDiveText.excluded, { firms: excluded.join(", ") });
 
+    // Moving to another shape makes the difference easier to see, but it can't keep up when the dates are being changed
+    const selection = `${selectedFirm}/${comparedFirm}`;
+    const isAnimated = selection !== lastSelection && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    lastSelection = selection;
+
     const loadedData = generateDataset();
     drawSummary(firms.find(firm => firm.name === selectedFirm), parties);
     drawMapChart(firms, parties, leadingParties, selectedFirm);
     drawPartiesChart(firms, parties, selectedFirm);
+    drawRadarChart(firms, parties, selectedFirm, isAnimated);
+    drawFingerprints(firms, parties, selectedFirm);
     drawHouseEffectTable(firms, parties, leadingParties, selectedFirm);
     drawIntervalChart(
         "partyChart", firms.map(firm => ({ name: firm.name, houseEffect: firm.houseEffects[selectedParty] })),
@@ -737,6 +894,10 @@ function drawDeepDive() {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("compareSelector").addEventListener("change", event => {
+        comparedFirm = event.target.value;
+        drawDeepDive();
+    });
     document.getElementById("partySelector").addEventListener("change", event => {
         selectedParty = event.target.value;
         drawDeepDive();
