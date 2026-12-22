@@ -499,6 +499,8 @@ function drawBiasAnalysis() {
     const data = generateDataset();
 
     const overallAverages = computeOverallAverages(data);
+    biasCharts.forEach(chart => chart.destroy()); // Otherwise they stay in memory, and keep getting updated
+    biasCharts = [];
     container.innerHTML = ""; // Clear previous content
     if (currentDownloadingTasks === 0) {
         hideLoadingSpinner();
