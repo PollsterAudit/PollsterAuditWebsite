@@ -86,7 +86,25 @@ test('is only rarely significant for honest firms', () => {
             total++;
         }
     }
-    assert.ok(significant / total < 0.12, `${significant} of ${total} were significant`);
+    assert.ok(significant / total < 0.08, `${significant} of ${total} were significant`);
+});
+
+test('is only rarely significant for honest firms with rolling polls', () => {
+    let significant = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+        const normal = createNormal(seed + 1000);
+        const weeks = Array.from({ length: 80 }, normal);
+        const polls = createPolls(honestFirms, day => 35 + 4 * Math.sin(day / 60), { seed });
+        for (let week = 4; week < 57; week++) { // Every poll contains the respondents from the last 4 weeks
+            const error = (weeks[week] + weeks[week - 1] + weeks[week - 2] + weeks[week - 3]) / 2;
+            polls.push({
+                PollingFirm: 'Rolling', date: start + week * 7 * DAY, SampleSize: 1000, MarginOfError: 3.1,
+                LPC: 35 + 4 * Math.sin(week * 7 / 60) + error * 1.5
+            });
+        }
+        significant += isSignificant(getFirmHouseEffect(polls, 'Rolling')) ? 1 : 0;
+    }
+    assert.ok(significant / 200 < 0.12, `${significant} of 200 were significant`);
 });
 
 test('ignores the polls of the firm itself', () => {

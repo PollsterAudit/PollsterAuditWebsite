@@ -133,6 +133,7 @@ function getDifferences(polls, parties, options = statsOptions) {
  *
  * Polls from the same firm that are close to each other aren't independent. Rolling polls even share most of their
  * respondents. So the margin is based on how much the average changes between 4 week blocks, instead of each poll.
+ * Blocks next to each other are also compared, since a rolling poll can be part of both.
  *
  * @param polls Polls from a single firm
  * @returns {{count: number, value: number|null, margin: number|null}} `margin` is for a 95% confidence interval
@@ -153,8 +154,13 @@ function getHouseEffect(polls, party, differences, options = statsOptions) {
     }
     let margin = null;
     if (blocks.size >= options.minBlocks) {
-        const sumOfSquares = [...blocks.values()].reduce((sum, value) => sum + value * value, 0);
-        const error = Math.sqrt(sumOfSquares * blocks.size / (blocks.size - 1)) / values.length;
+        let sumOfSquares = 0, sumOfNeighbours = 0;
+        blocks.forEach((value, block) => {
+            sumOfSquares += value * value;
+            sumOfNeighbours += 2 * value * (blocks.get(block + 1) ?? 0);
+        });
+        const variance = sumOfSquares + Math.max(sumOfNeighbours, 0); // Should never make us more confident
+        const error = Math.sqrt(variance * blocks.size / (blocks.size - 1)) / values.length;
         margin = getTValue(blocks.size - 1) * error;
     }
     return { count: values.length, value: mean, margin: margin };
