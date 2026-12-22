@@ -12,18 +12,18 @@
 <meta name="theme-color" content="#efefef">
 <meta property="og:title" content="{% t 'site.title' %}"/>
 <meta property="og:type" content="website"/>
-<meta property="og:url" content="{{ site.url }}{{ page.url | absolute_url }}"/>
+<meta property="og:url" content="{{ page.url | absolute_url }}"/>
 <meta property="og:image" content="{{ site.url }}/assets/favicon/PollsterAudit_Logo.png"/>
 <meta property="og:locale" content="{% t 'site.locale' %}" />
 <meta property="og:locale:alternate" content="{% t 'site.alternativeLocale' %}" />
-<meta name="url" content="{{ site.url }}{{ page.url | absolute_url }}">
+<meta name="url" content="{{ page.url | absolute_url }}">
 <meta property="areaServed" typeof="Country" content="{{ site.country }}">
 <meta name="license:uri" content="https://github.com/{{ site.github_username }}/{{ site.github_project }}/blob/main/LICENSE">
 <meta name="apple-mobile-web-app-title" content="{% t 'site.title' %}">
 <meta name="msapplication-TileColor" content="#efefef">
 <meta name="generator" content="MetaFX 1.0"/>
 
-<link rel="canonical" href="{{ site.url }}{{ page.url | absolute_url }}">
+<link rel="canonical" href="{{ page.url | absolute_url }}">
 <link rel="icon" href="{{ site.url }}/assets/favicon/favicon.ico" type="image/x-icon"/>
 <link rel="apple-touch-icon" sizes="180x180" href="{{ site.url }}/assets/favicon/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ site.url }}/assets/favicon/favicon-32x32.png">

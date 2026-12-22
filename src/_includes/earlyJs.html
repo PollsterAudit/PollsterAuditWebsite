@@ -44,11 +44,12 @@
         }
     }
 
+    const supportedLanguages = {{ site.languages | jsonify }};
     let language = localStorage.getItem("lang");
-    if (language == null) { // No language set, check if they are on the right page
+    if (!supportedLanguages.includes(language)) { // No valid language set, check if they are on the right page
         language = navigator.language.slice(0, 2).toLowerCase();
     }
-    if (language !== '{{ page.language }}') {
+    if (supportedLanguages.includes(language) && language !== '{{ page.language }}') {
         switchLanguage(language);
     }
 </script>

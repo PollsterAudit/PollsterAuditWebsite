@@ -5,7 +5,11 @@ const parties = ["CPC", "LPC", "NDP", "BQ", "PPC", "GPC", "Others"];
 const colors = ["#36A2EB", "#FF6384", "#FF9F40", "#4BC0C0", "#9966FF", "#66FF66", "#FFCE56"];
 const dimColors = ["#36A2EB66", "#FF638466", "#FF9F4066", "#4BC0C066", "#9966FF66", "#66FF6666", "#FFCE5666"];
 
-const parameters = getParameters();
+// Used to weigh polls that don't provide these. A margin of error of 2.5% is a sample size of about 1500
+const defaultSampleSize = 1500;
+const defaultMarginOfError = 2.5;
+
+let parameters = getParameters();
 
 let lastApiLoad = 0;
 let apiIndex = null;
@@ -19,6 +23,7 @@ let isBlockingGlobalEvents = false;
 let generalChart = null;
 let disablePadding = false;
 let hasSetFirmParameter = false;
+let isRestoringUrl = false;
 
 let dateRange = {
     start: new Date(),
@@ -58,26 +63,41 @@ const zoomOptions = {
 //endregion
 
 //region api
+function showLoadingSpinner() {
+    document.getElementById("loading-spinner")?.style.setProperty("display", "block");
+    hideLoadingError();
+}
+
+function hideLoadingSpinner() {
+    document.getElementById("loading-spinner")?.style.setProperty("display", "none");
+}
+
+function hideLoadingError() {
+    document.getElementById("loading-error")?.classList.add("d-none");
+}
+
+function showLoadingError(error) {
+    console.error('Error:', error);
+    document.getElementById("loading-error")?.classList.remove("d-none");
+}
+
 function loadApi(callback) {
     const currentTime = new Date().getTime();
     // Update every 15 minutes, api only updates every hour anyway
     if (apiIndex == null || lastApiLoad < currentTime - 900000) {
         currentDownloadingTasks++;
         lastApiLoad = currentTime;
-        const loadingSpinner = document.getElementById("loading-spinner");
-        if (loadingSpinner !== null) {
-            loadingSpinner.style.display = "block";
-        }
+        showLoadingSpinner();
         fetch('https://api.pollsteraudit.ca/v1/index.json')
             .then(response => response.json())
             .then(data => {
                 currentDownloadingTasks--;
                 apiIndex = data;
                 callback();
-            })
-            .catch(error => {
+            }, error => {
                 currentDownloadingTasks--;
-                console.error('Error:', error)
+                hideLoadingSpinner();
+                showLoadingError(error);
             });
     }
 }
@@ -101,47 +121,54 @@ function getApiTimeRange(from, to) {
                 }
                 const periodRange = period["range"];
                 if (periodRange[1] >= from && periodRange[0] <= to) { // period.to >= from && period.from <= to
-                    const loadingSpinner = document.getElementById("loading-spinner");
-                    if (loadingSpinner !== null) {
-                        loadingSpinner.style.display = "block";
-                    }
+                    showLoadingSpinner();
                     awaitingDownload = true;
                     currentDownloadingTasks++;
                     fetch(period["url"])
                         .then(response => response.json())
                         .then(data => {
-                            currentDownloadingTasks--;
                             period["downloaded"] = true; // fast ignore
                             if (!(yearName in apiAccess)) {
                                 apiAccess[yearName] = {};
                             }
                             apiAccess[yearName][periodName] = data;
+                        })
+                        .catch(showLoadingError)
+                        .then(() => { // Even if it failed, we still want to show everything else that did load
+                            currentDownloadingTasks--;
                             if (currentDownloadingTasks === 0) {
                                 updateCharts();
                             }
-                        })
-                        .catch(error => {
-                            currentDownloadingTasks--;
-                            console.error('Error:', error)
                         });
                 }
             }
         }
     }
     if (!awaitingDownload) {
+        hideLoadingError(); // Everything in this range is already loaded
         updateCharts();
     }
 }
 //endregion
 
 //region charts
+// Missing values are `null`, which `isNaN` doesn't catch since it would convert them to 0
+function hasValue(value) {
+    return value != null && !isNaN(value);
+}
+
+// Values can't be calculated when a firm never published any results for a party
+function formatMetric(value, digits) {
+    return isFinite(value) ? value.toFixed(digits) : "—";
+}
+
 // Compute overall averages for each party
 function computeOverallAverages(data) {
     let totals = {}, counts = {};
     parties.forEach(p => { totals[p] = 0; counts[p] = 0; });
     data.forEach(d => {
         parties.forEach(p => {
-            if (!isNaN(d[p])) {
+            if (hasValue(d[p])) {
                 totals[p] += d[p];
                 counts[p]++;
             }
@@ -158,24 +185,24 @@ function computeOverallAverages(data) {
 function computeMetricsForFirm(data, overallAverages) {
     let metrics = {};
     parties.forEach(p => {
-        const values = data.map(d => d[p]).filter(v => !isNaN(v));
+        const values = data.map(d => d[p]).filter(hasValue);
         const count = values.length;
         const mean = values.reduce((a, b) => a + b, 0) / values.length;
         const std = Math.sqrt(values.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / values.length);
         const houseEffect = mean - overallAverages[p];
-        const outliers = values.filter(v => Math.abs(v - mean) > 2 * std).length;
-        const outlierRatio = count ? outliers / count : 0;
+        const outliers = count ? values.filter(v => Math.abs(v - mean) > 2 * std).length : NaN;
+        const outlierRatio = outliers / count;
         // Trend: linear regression (convert dates to numeric)
         const x = [];
         const y = [];
         data.forEach(d => {
-            if (!isNaN(d[p])) {
+            if (hasValue(d[p])) {
                 x.push(d.date);
                 y.push(d[p]);
             }
         });
         const n = x.length;
-        let slope = 0;
+        let slope = count ? 0 : NaN;
         if (n > 1) {
             const sumX = x.reduce((a, b) => a + b, 0);
             const sumY = y.reduce((a, b) => a + b, 0);
@@ -188,7 +215,7 @@ function computeMetricsForFirm(data, overallAverages) {
         metrics[p] = { mean, std, houseEffect, outliers, outlierRatio, trendSlope };
     });
     // Also compute overall firm metrics (e.g., average margin)
-    const marginValues = data.map(d => d.MarginOfError).filter(v => !isNaN(v));
+    const marginValues = data.map(d => d.MarginOfError).filter(hasValue);
     const avgMargin = marginValues.reduce((a, b) => a + b, 0) / (marginValues.length || 1);
     metrics["Overall"] = { avgMargin };
     return metrics;
@@ -278,6 +305,9 @@ function generateDataset() {
             const headings = period["headings"];
             for (const d of period["data"]) {
                 const date = d[headings.indexOf("Date")];
+                if (date == null) {
+                    continue; // Would be treated as 1970
+                }
                 if (dateRange.min() !== dateRange.max()) { // Not first time
                     if (date < dateRange.min() || date > dateRange.max()) {
                         continue;
@@ -322,7 +352,7 @@ function updateGeneralChartData(selectedFirm = null) {
 
     // Populate dropdown options
     const optionValues = [];
-    for (let option of firmSelector.childNodes) {
+    for (let option of [...firmSelector.childNodes]) { // Copied since options get removed while looping
         if (option.value === undefined || option.value === "") {
             continue;
         }
@@ -343,10 +373,16 @@ function updateGeneralChartData(selectedFirm = null) {
 
     if (!hasSetFirmParameter) {
         hasSetFirmParameter = true;
-        if ("firm" in parameters) {
-            firmSelector.value = decodeURIComponent(parameters["firm"]);
-            selectedFirm = firmSelector.value;
+        firmSelector.value = "firm" in parameters ? decodeURIComponent(parameters["firm"]) : "";
+        if (firmSelector.selectedIndex === -1) { // Firm doesn't exist
+            firmSelector.value = "";
         }
+        selectedFirm = firmSelector.value;
+    }
+
+    if (selectedFirm && firmSelector.value !== selectedFirm) { // Selected firm isn't part of this date range
+        firmSelector.value = "";
+        selectedFirm = null;
     }
 
     const newDatasets = [];
@@ -354,7 +390,7 @@ function updateGeneralChartData(selectedFirm = null) {
     // Prepare data for each party
     parties.forEach((p, index) => {
         const partyData = data
-            .filter(d => !isNaN(d[p]))
+            .filter(d => hasValue(d[p]))
             .map(d => ({
                 x: d.date,
                 y: d[p],
@@ -365,11 +401,13 @@ function updateGeneralChartData(selectedFirm = null) {
             .sort((a, b) => a.x - b.x);
 
         // This is how we calculate weights per data point!
+        const sampleSizeWeight = WeightStrategies.logScaled('SampleSize');
         const weightedPartyData = WeightStrategies.applyWeights(
             partyData,
             WeightStrategies.combineWeightFns([
-                WeightStrategies.logScaled('SampleSize'),
-                WeightStrategies.inverseError('MarginOfError', 2.5)
+                // Without a default, polls that don't have a sample size would end up with a weight of 0
+                d => sampleSizeWeight(d.SampleSize > 0 ? d : { SampleSize: defaultSampleSize }),
+                WeightStrategies.inverseError('MarginOfError', defaultMarginOfError)
             ])
         );
 
@@ -394,7 +432,7 @@ function updateGeneralChartData(selectedFirm = null) {
     if (selectedFirm) {
         parties.forEach((p, index) => {
             const firmData = data
-                .filter(d => d.PollingFirm === selectedFirm && !isNaN(d[p]))
+                .filter(d => d.PollingFirm === selectedFirm && hasValue(d[p]))
                 .map(d => ({ x: d.date, y: d[p] }))
                 .sort((a, b) => a.x - b.x);
 
@@ -463,10 +501,11 @@ function drawBiasAnalysis() {
     const data = generateDataset();
 
     const overallAverages = computeOverallAverages(data);
+    biasCharts.forEach(chart => chart.destroy()); // Otherwise they stay in memory, and keep getting updated
+    biasCharts = [];
     container.innerHTML = ""; // Clear previous content
-    const loadingSpinner = document.getElementById("loading-spinner");
-    if (loadingSpinner !== null) {
-        loadingSpinner.style.display = "none";
+    if (currentDownloadingTasks === 0) {
+        hideLoadingSpinner();
     }
 
     // Sort firms by poll count in descending order
@@ -505,12 +544,12 @@ function drawBiasAnalysis() {
         parties.forEach(p => {
             const row = document.createElement("tr");
             row.innerHTML = `<td>${p}</td>
-            <td>${metrics[p].mean.toFixed(2)}</td>
-            <td>${metrics[p].std.toFixed(2)}</td>
-            <td>${metrics[p].houseEffect.toFixed(2)}</td>
-            <td>${metrics[p].outliers}</td>
-            <td>${metrics[p].outlierRatio.toFixed(2)}</td>
-            <td>${metrics[p].trendSlope.toFixed(4)}</td>`;
+            <td>${formatMetric(metrics[p].mean, 2)}</td>
+            <td>${formatMetric(metrics[p].std, 2)}</td>
+            <td>${formatMetric(metrics[p].houseEffect, 2)}</td>
+            <td>${formatMetric(metrics[p].outliers, 0)}</td>
+            <td>${formatMetric(metrics[p].outlierRatio, 2)}</td>
+            <td>${formatMetric(metrics[p].trendSlope, 4)}</td>`;
             tbody.appendChild(row);
         });
         table.appendChild(tbody);
@@ -542,7 +581,7 @@ function drawBiasAnalysis() {
         // Create Firm Polling Trend Chart (line chart for each party)
         const datasetsTrend = [];
         parties.forEach((p, index) => {
-            let partyData = firmData.filter(d => !isNaN(d[p])).map(d => ({ x: d.date, y: d[p] }));
+            let partyData = firmData.filter(d => hasValue(d[p])).map(d => ({ x: d.date, y: d[p] }));
             partyData.sort((a, b) => a.x - b.x);
             datasetsTrend.push({
                 label: p,
@@ -602,7 +641,7 @@ function drawBiasAnalysis() {
         // Create Distribution Box Plot Chart
         // For each party, prepare an array of polling values
         const datasetsBox = parties.map((p, index) => {
-            const values = firmData.map(d => d[p]).filter(v => !isNaN(v));
+            const values = firmData.map(d => d[p]).filter(hasValue);
             return {
                 label: p,
                 backgroundColor: colors[index],
@@ -742,9 +781,7 @@ function setRange(start, end, updateData=true, label=null) {
             "endDate",
             newEnd
         );
-        if (window.location.href !== newUrl) {
-            window.history.pushState({ startDate: newStart, endDate: newEnd }, '', newUrl);
-        }
+        updateHistory({ startDate: newStart, endDate: newEnd }, newUrl);
     }
 }
 
@@ -855,7 +892,7 @@ function getLatestPreCampaignPeriod() {
         if (periodName !== "campaign_period" && periodName !== "range") {
             const tempRange = apiIndex[latestYear][periodName]["range"];
             if (preCampaignRange == null) {
-                preCampaignRange = tempRange;
+                preCampaignRange = [...tempRange]; // Copied so that we don't modify the api index
             } else {
                 if (tempRange[0] < preCampaignRange[0]) {
                     preCampaignRange[0] = tempRange[0];
@@ -869,26 +906,44 @@ function getLatestPreCampaignPeriod() {
     return [new Date(preCampaignRange[0]), new Date(preCampaignRange[1])];
 }
 
+/**
+ * Moves the end date to the latest poll available in the api. <br>
+ * Until then, it's only the latest poll that you've seen so far.
+ */
+function moveEndDateToLatest() {
+    const latestTime = Math.max(...Object.values(apiIndex).map(year => year["range"][1]));
+    if (endDate == null || latestTime > endDate.getTime()) {
+        endDate = new Date(latestTime);
+    }
+}
+
 function setRangeFormat(range, fromStartup=true) {
+    if (apiIndex == null) {
+        return;
+    }
+    if (endDate == null || ['last7', 'last30', 'last6Months', 'sinceLastElection'].includes(range)) {
+        moveEndDateToLatest();
+    }
+
     let start, end;
     let label = null;
 
     switch (range) {
         case 'last7':
-            start = new Date();
-            start.setDate(endDate.getDate() - 6);
+            start = new Date(endDate);
+            start.setUTCDate(start.getUTCDate() - 6);
             end = endDate;
             label = lang_time_last7Days;
             break;
         case 'last30':
-            start = new Date();
-            start.setDate(endDate.getDate() - 29);
+            start = new Date(endDate);
+            start.setUTCDate(start.getUTCDate() - 29);
             end = endDate;
             label = lang_time_last30Days;
             break;
         case 'last6Months':
-            start = new Date();
-            start.setMonth(endDate.getMonth() - 6);
+            start = new Date(endDate);
+            start.setUTCMonth(start.getUTCMonth() - 6);
             end = endDate;
             label = lang_time_last6Months;
             break;
@@ -918,7 +973,6 @@ function setRangeFormat(range, fromStartup=true) {
     }
     disablePadding = false;
     setRange(start, end, fromStartup, label);
-    drawBiasAnalysis();
 }
 
 function applyCustomRange() {
@@ -983,6 +1037,17 @@ function updateUrlParameter(url, param, paramVal) {
     return baseURL + "?" + newAdditionalUrl + temp + "" + param + "=" + paramVal;
 }
 
+function updateHistory(state, newUrl) {
+    if (window.location.href === newUrl) {
+        return;
+    }
+    if (isRestoringUrl) { // Already has a history entry
+        window.history.replaceState(state, '', newUrl);
+    } else {
+        window.history.pushState(state, '', newUrl);
+    }
+}
+
 function getParameters() {
     let paramString = window.location.search.substring(1);
     let params_arr = paramString.split('&');
@@ -996,30 +1061,45 @@ function getParameters() {
 //endregion
 
 //region startup
+// Sets the date range & firm based on the url
+function applyUrlParameters() {
+    isRestoringUrl = true;
+    parameters = getParameters();
+    hasSetFirmParameter = false;
+    disablePadding = false;
+    if ("startDate" in parameters || "endDate" in parameters) {
+        let start = null;
+        if ("startDate" in parameters) {
+            start = new Date(parameters["startDate"]);
+        }
+        setRange(
+            start,
+            "endDate" in parameters ? new Date(parameters["endDate"]) :
+                (endDate == null ? new Date() : endDate),
+            true
+        );
+    } else {
+        const range = setRangeToLastPeriod();
+        setRange(
+            range == null ? startDate : new Date(range[0]),
+            range == null ? endDate : new Date(range[1]),
+            true
+        );
+    }
+    isRestoringUrl = false;
+}
+
 if (document.getElementById("dateRangeButton") != null) {
     loadApi(() => {
-        if ("startDate" in parameters || "endDate" in parameters) {
-            let start = null;
-            if ("startDate" in parameters) {
-                start = new Date(parameters["startDate"]);
-            }
-            setRange(
-                start,
-                "endDate" in parameters ? new Date(parameters["endDate"]) :
-                    (endDate == null ? new Date() : endDate),
-                true
-            );
-        } else {
-            const range = setRangeToLastPeriod();
-            setRange(
-                range == null ? startDate : new Date(range[0]),
-                range == null ? endDate : new Date(range[1]),
-                true
-            );
-            disablePadding = false;
-        }
-
+        applyUrlParameters();
         drawCharts();
+    });
+
+    // Back & forward buttons
+    window.addEventListener('popstate', () => {
+        if (apiIndex != null) {
+            applyUrlParameters();
+        }
     });
 }
 
@@ -1054,9 +1134,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 "firm",
                 firm
             );
-            if (window.location.href !== newUrl) {
-                window.history.pushState({ firm: firm }, '', newUrl);
-            }
+            updateHistory({ firm: firm }, newUrl);
         }, false);
     }
 });
