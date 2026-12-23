@@ -1,5 +1,6 @@
 ---
+# Non-Language specific 404 page, since jekyll gets the 404 page based on the permalink. This will redirect you accordingly
 permalink: /404.html
-redirect_to: /en/404/
+sitemap: false
 ---
-<!-- Non-Language specific 404 page, since jekyll gets the 404 page based on the permalink. This will redirect you accordingly -->
+{% include redirectToLanguage.html path="404/" %}

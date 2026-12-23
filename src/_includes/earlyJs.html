@@ -1,5 +1,6 @@
 <script>
-    // Language
+    // Language, pages always stay in the language of their url so that links can be shared.
+    // Only the root pages pick a language, see redirectToLanguage.html
     function switchLanguage(language) {
         localStorage.setItem("lang", language);
         if (language !== '{{ page.language }}') {
@@ -15,14 +16,5 @@
                 .replace("/{{ page.language }}/", "/" + language + "/")
                 .replace("/{% t 'slug' %}/", alternativePage);
         }
-    }
-
-    const supportedLanguages = {{ site.languages | jsonify }};
-    let language = localStorage.getItem("lang");
-    if (!supportedLanguages.includes(language)) { // No valid language set, check if they are on the right page
-        language = navigator.language.slice(0, 2).toLowerCase();
-    }
-    if (supportedLanguages.includes(language) && language !== '{{ page.language }}') {
-        switchLanguage(language);
     }
 </script>

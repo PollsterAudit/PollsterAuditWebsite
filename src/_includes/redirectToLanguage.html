@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{{ site.data.lang.en.site.title }}</title>
+    <link rel="canonical" href="{{ site.url }}/en/{{ include.path }}">
+    <meta name="robots" content="noindex">
+    <meta name="color-scheme" content="light dark">
+    <script>
+        // The language in the url, then the one they picked, then the one their browser uses
+        const supportedLanguages = {{ site.languages | jsonify }};
+        const language = [
+            window.location.pathname.split("/")[1],
+            localStorage.getItem("lang"),
+            navigator.language.slice(0, 2).toLowerCase()
+        ].find(language => supportedLanguages.includes(language)) || "en";
+        window.location.replace("{{ site.url }}/" + language + "/{{ include.path }}");
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url={{ site.url }}/en/{{ include.path }}"></noscript>
+</head>
+<body>
+    <a href="{{ site.url }}/en/{{ include.path }}">English</a>
+    <a href="{{ site.url }}/fr/{{ include.path }}">Français</a>
+</body>
+</html>
