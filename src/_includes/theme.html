@@ -17,6 +17,9 @@
     function applyTheme(theme) {
         document.documentElement.dataset.theme = theme;
         document.documentElement.setAttribute('data-bs-theme', theme)
+        // Colours the bar at the top of the screen on phones, same colours as .navbar
+        // The manifest has no theme_color since it can't have a dark one, and Android would use it for the bottom bar
+        document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#2a2a2b" : "#efefef";
     }
     applyTheme(theme);
 
