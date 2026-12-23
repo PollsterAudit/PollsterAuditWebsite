@@ -26,10 +26,6 @@ h1 {
 .dropdown-menu-language {
     padding: 1rem;
 }
-.btn-group {
-    display: flex;
-    align-items: center;
-}
 .btn-group .btn-outline-danger {
     border-top-right-radius: 5px !important;
     border-bottom-right-radius: 5px !important;
@@ -37,7 +33,17 @@ h1 {
 }
 .btn-group-navbar {
     position: relative;
-    display: inline-flex;
+    display: flex;
+}
+@media (max-width: 767.98px) { /* Open the date menu below all the buttons, so that it always fits on the screen */
+    .btn-group-navbar .btn-group {
+        position: static;
+    }
+    .btn-group-navbar .dropdown-menu-time {
+        width: 100%;
+        max-width: 400px;
+        min-width: 0 !important;
+    }
 }
 .beta-tag::after {
     content: 'BETA';
