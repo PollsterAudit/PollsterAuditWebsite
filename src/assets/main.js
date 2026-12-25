@@ -48,6 +48,7 @@ const zoomOptions = {
         enabled: true,
         mode: 'x',
         modifierKey: 'ctrl',
+        onPanStart: isPanning,
         onPan: updateGlobalZoom,
         onPanComplete: finishGlobalZoom
     },
@@ -860,12 +861,25 @@ function syncChartZoom(ignoredChart = null) {
     charts.filter(chart => chart !== ignoredChart).forEach(applyZoomScale);
 }
 
+/**
+ * Checks if a touch is actually moving the chart, instead of scrolling the page. <br>
+ * Browsers cancel the touch once they start scrolling, and its position becomes 0,0. That would count as moving all the
+ * way to the left, so the chart ended up somewhere without any polls.
+ */
+function isPanning({ event }) {
+    return event.pointerType === 'mouse' ||
+        (event.eventType !== Hammer.INPUT_CANCEL && Math.abs(event.deltaX) > Math.abs(event.deltaY));
+}
+
 // Gets called constantly while panning & pinching, so this only does what's needed to keep the charts in sync
 function updateGlobalZoom(event) {
     if (isBlockingGlobalEvents) {
         return;
     }
     const zoomBounds = event.chart.getZoomedScaleBounds();
+    if (!zoomBounds.x) { // Hasn't moved yet
+        return;
+    }
     dateRange.start = new Date(zoomBounds.x.min);
     dateRange.end = new Date(zoomBounds.x.max);
     syncChartZoom(event.chart);
