@@ -2,7 +2,9 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { DAY, getDifferences, getHouseEffect } = require('../src/assets/stats.js');
-const { whatIfOptions, movePoints, removeHouseEffects, getShownAverage, simulateChanges, getInfluence } = require('../src/assets/whatIf.js');
+const {
+    whatIfOptions, movePoints, removeHouseEffects, getShownAverage, simulateChanges, getInfluence, serializeChanges, parseChanges
+} = require('../src/assets/whatIf.js');
 
 const start = Date.UTC(2024, 0, 1);
 const parties = ["A", "B"];
@@ -138,4 +140,24 @@ test('the influence of every firm adds up to the whole change', () => {
     assert.strictEqual(influence.length, 5);
     const total = influence.reduce((sum, firm) => sum + firm.value, 0);
     assert.ok(Math.abs(total - 2 * whatIfOptions.influencePoints) < 1e-9);
+});
+
+test('changes stay the same when shared in a link', () => {
+    const changes = [
+        { firm: "Research Co.", from: "B", to: "A", points: 2.5 },
+        { firm: "Research Co.", poll: "2024-02-03.2", from: "A", to: "B", points: 0 },
+        { firm: "A, B: C & D=é", isMatched: true }
+    ];
+    const text = serializeChanges(changes);
+    assert.match(text, /^[^&=?# ]+$/);
+    assert.deepStrictEqual(parseChanges(text, parties), changes);
+    assert.deepStrictEqual(parseChanges("", parties), []);
+});
+
+test('ignores links that are not valid', () => {
+    for (const text of ["Leger", "Leger::B:A", "Leger::B:A:11", "Leger::B:A:-1", "Leger::B:A:", "Leger::B:A:x", "Leger::B:B:1",
+        "Leger::date:A:1", "Leger:yesterday:B:A:1", ":match", "::B:A:1", "%E0%A4%A:match", ",,,"]) {
+        assert.deepStrictEqual(parseChanges(text, parties), [], text);
+    }
+    assert.strictEqual(parseChanges("Leger::B:A:1,Leger::B:A:2,Leger:2024-01-01:B:A:2", parties).length, 2); // Only one for each
 });

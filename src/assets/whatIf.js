@@ -138,6 +138,44 @@ function getInfluence(polls, settings, options = whatIfOptions) {
 }
 //endregion
 
+//region links
+/**
+ * Converts the changes to a url parameter, so that they can be shared. Doesn't need to be encoded. <br>
+ * E.x. `Leger::CPC:LPC:3,Leger:2025-04-14:CPC:LPC:6,Research%20Co.:match`
+ */
+function serializeChanges(changes) {
+    return changes.map(({ firm, poll, isMatched, from, to, points }) =>
+        (isMatched ? [firm, "match"] : [firm, poll ?? "", from, to, points]).map(encodeURIComponent).join(":")).join(",");
+}
+
+/**
+ * Reads the changes from a url parameter. Anyone can write a link, so anything that isn't valid gets ignored.
+ *
+ * @param parties Every party that's allowed, otherwise a link could change something else in the polls
+ */
+function parseChanges(text, parties, maxPoints = 10) {
+    const changes = [];
+    for (const part of text.split(",")) {
+        let values;
+        try {
+            values = part.split(":").map(decodeURIComponent);
+        } catch {
+            continue; // Isn't encoded properly
+        }
+        const [firm, poll, from, to, pointsText] = values;
+        const points = Number(pointsText);
+        const change = values.length === 2 && poll === "match" ? { firm, isMatched: true } :
+            { firm, ...(poll ? { poll } : {}), from, to, points };
+        const isValid = change.isMatched || (values.length === 5 && /^(\d{4}-\d{2}-\d{2}(\.\d+)?)?$/.test(poll) &&
+            parties.includes(from) && parties.includes(to) && from !== to && pointsText !== "" && points >= 0 && points <= maxPoints);
+        if (firm && isValid && !changes.some(other => other.firm === firm && other.poll === change.poll)) {
+            changes.push(change);
+        }
+    }
+    return changes;
+}
+//endregion
+
 //region page
 const whatIfDefaults = { bandwagon: 1 };
 
@@ -149,6 +187,7 @@ let whatIfBandwagon = whatIfDefaults.bandwagon;
 let whatIfDirection = {}; // Parties that the slider moves points between
 let shownResult = null; // What the graph shows, either "lead" or a party. Follows the changes when it isn't set
 let detectionParty = null; // Party of the house effects, the one that gets the points when it isn't set
+let linkTimeout = null;
 let whatIfData = null;  // Everything that only depends on the dates
 
 // Charts that have a date axis, so that they follow the date range
@@ -574,8 +613,8 @@ function updateWhatIfControls(selectedFirm) {
 
     const changedPoll = actualPoll && movePoints(actualPoll, from, to, points);
     const format = value => formatNumber(value ?? 0);
-    document.getElementById("pointsHelp").textContent = !actualPoll ? whatIfText.pointsHelp :
-        fillText(points === 0 ? whatIfText.pollResult : whatIfText.pollPreview, {
+    const pointsHelp = !actualPoll ? whatIfText.pointsHelp : points === 0 ? whatIfText.pollResult : whatIfText.pollPreview;
+    document.getElementById("pointsHelp").textContent = fillText(pointsHelp, !actualPoll ? {} : {
         from, to, fromReal: format(actualPoll[from]), fromChanged: format(changedPoll[from]),
         toReal: format(actualPoll[to]), toChanged: format(changedPoll[to])
     });
@@ -589,6 +628,29 @@ function updateWhatIfControls(selectedFirm) {
         selectedFirm.canMatch ? whatIfText.matchHelp : fillText(whatIfText.matchUnavailable, { firm: selectedFirm.name });
 }
 
+// Reads the changes from the url
+function loadLink() {
+    clearTimeout(linkTimeout);
+    const parties = apiParties.flatMap(party => party["abbreviations"]);
+    whatIfChanges = parseChanges(parameters["changes"] ?? "", parties).map(change => ({ ...change, firm: getFirmName(change.firm) }));
+    const bandwagon = parseFloat(parameters["bandwagon"]);
+    whatIfBandwagon = bandwagon >= 0 && bandwagon <= 2 ? bandwagon : whatIfDefaults.bandwagon;
+}
+
+// Keeps the url up to date. Doesn't add anything to the history, otherwise going back would undo every step of a slider
+function updateLink() {
+    clearTimeout(linkTimeout); // Browsers limit how often it can change
+    linkTimeout = setTimeout(() => {
+        const url = updateUrlParameter(
+            updateUrlParameter(window.location.href, "changes", whatIfChanges.length === 0 ? null : serializeChanges(whatIfChanges)),
+            "bandwagon", whatIfBandwagon === whatIfDefaults.bandwagon ? null : whatIfBandwagon
+        );
+        if (url !== window.location.href) {
+            window.history.replaceState(window.history.state, "", url);
+        }
+    }, 300);
+}
+
 // Draws everything that changes with the controls
 function drawWhatIf() {
     const selectedFirm = getSelectedFirm();
@@ -598,6 +660,7 @@ function drawWhatIf() {
     updateWhatIfResults(result);
     drawWhatIfChart(result, selectedFirm);
     updateDetection(result, selectedFirm);
+    updateLink();
 }
 
 // Gets called every time the date range, data, firm, or theme changes
@@ -618,6 +681,7 @@ function drawPage() {
     if (!hasSetFirmParameter) {
         hasSetFirmParameter = true;
         selectedFirm = "firm" in parameters ? getFirmName(decodeURIComponent(parameters["firm"])) : null;
+        loadLink();
     }
     const names = whatIfData.firms.map(firm => firm.name);
     updateSelector("firmSelector", names, name => name, names.includes(selectedFirm) ? selectedFirm : names[0]);
@@ -691,5 +755,8 @@ if (typeof window !== "undefined") {
 //endregion
 
 if (typeof module !== "undefined") { // Only for the tests
-    module.exports = { whatIfOptions, movePoints, removeHouseEffects, getShownAverage, simulateChanges, getInfluence };
+    module.exports = {
+        whatIfOptions, movePoints, removeHouseEffects, getShownAverage, simulateChanges, getInfluence,
+        serializeChanges, parseChanges
+    };
 }
