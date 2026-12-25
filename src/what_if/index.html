@@ -37,12 +37,16 @@ scripts: # Loaded before main.js
                     <select id="firmSelector" class="form-select"></select>
                 </div>
                 <div class="mb-3">
+                    <label class="form-label mb-1" for="pollSelector">{% t 'controls.poll' %}</label>
+                    <select id="pollSelector" class="form-select"></select>
+                </div>
+                <div class="mb-3">
                     <div class="d-flex justify-content-between">
                         <label class="form-label mb-0" for="points">{% t 'controls.points' %}</label>
                         <strong id="pointsValue"></strong>
                     </div>
                     <input type="range" class="form-range" id="points" min="0" max="10" step="0.5" value="0" aria-describedby="pointsHelp">
-                    <div class="small text-secondary mb-2" id="pointsHelp">{% t 'controls.pointsHelp' %}</div>
+                    <div class="small text-secondary mb-2" id="pointsHelp"></div>
                     <div class="row g-2">
                         <div class="col-6">
                             <label class="form-label small mb-1" for="fromSelector">{% t 'controls.from' %}</label>
@@ -54,7 +58,7 @@ scripts: # Loaded before main.js
                         </div>
                     </div>
                 </div>
-                <div class="mb-3">
+                <div class="mb-3" id="matchSection">
                     <button type="button" class="btn btn-outline-primary btn-sm" id="matchOthers" aria-describedby="matchHelp">{% t 'controls.match' %}</button>
                     <div class="small text-secondary mt-1" id="matchHelp"></div>
                 </div>

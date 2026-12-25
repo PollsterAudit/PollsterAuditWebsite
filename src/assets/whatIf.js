@@ -141,8 +141,10 @@ function getInfluence(polls, settings, options = whatIfOptions) {
 //region page
 const whatIfDefaults = { bandwagon: 1 };
 
-// { firm, from, to, points }, or { firm, isMatched: true } when its house effects are removed
+// { firm, poll, from, to, points }, or { firm, isMatched: true } when its house effects are removed.
+// `poll` is the key of a single poll, otherwise it's for all of them. A single poll ignores the change of its firm
 let whatIfChanges = [];
+let selectedPoll = null; // { firm, key }, or `null` for every poll of the selected firm
 let whatIfBandwagon = whatIfDefaults.bandwagon;
 let whatIfDirection = {}; // Parties that the slider moves points between
 let shownResult = null; // What the graph shows, either "lead" or a party. Follows the changes when it isn't set
@@ -202,6 +204,7 @@ function loadWhatIfData() {
         firm.polls = shownPolls.filter(poll => poll.PollingFirm === firm.name);
         firm.parties = getParties(firm.polls).filter(party => party !== othersKey);
         firm.houseEffects = Object.fromEntries(parties.map(party => [party, getHouseEffect(firm.polls, party, differences)]));
+        firm.pollKeys = getPollKeys(firm.polls);
         firm.canMatch = parties.some(party => firm.houseEffects[party].value !== null);
     });
     const leadingParties = getLeadingParties(shownPolls, parties);
@@ -216,8 +219,28 @@ function getSelectedFirm() {
     return whatIfData.firms.find(firm => firm.name === document.getElementById("firmSelector").value);
 }
 
-function findChange(firm) {
-    return whatIfChanges.find(change => change.firm === firm);
+// Identifies the polls of a firm by their date, since a url can't contain the poll itself. They can have more than one per day
+function getPollKeys(polls) {
+    const counts = {};
+    return new Map(polls.map(poll => {
+        const date = formatDate(new Date(poll.date));
+        counts[date] = (counts[date] ?? 0) + 1;
+        return [counts[date] === 1 ? date : `${date}.${counts[date]}`, poll];
+    }));
+}
+
+function getSelectedPollKey(firm) {
+    return selectedPoll?.firm === firm.name && firm.pollKeys.has(selectedPoll.key) ? selectedPoll.key : null;
+}
+
+function findChange(firm, poll = null) {
+    return whatIfChanges.find(change => change.firm === firm && (change.poll ?? null) === poll);
+}
+
+// Gets what should be done to each poll
+function getPollChanges() {
+    return new Map(whatIfData.firms.flatMap(firm => [...firm.pollKeys].map(([key, poll]) =>
+        [poll, findChange(firm.name, key) ?? findChange(firm.name)])));
 }
 
 function applyChange(poll, change) {
@@ -235,13 +258,15 @@ function applyChange(poll, change) {
 
 function getSimulation() {
     const { polls, start, end, leadingParties } = whatIfData;
+    const changes = getPollChanges();
     return simulateChanges(polls, { start, end, parties: leadingParties, bandwagon: whatIfBandwagon },
-        poll => applyChange(poll, findChange(poll.PollingFirm)));
+        (poll, actualPoll) => applyChange(poll, changes.get(actualPoll)));
 }
 
 // Changes that are part of the selected dates
 function getActiveChanges() {
-    return whatIfChanges.filter(change => whatIfData.firms.some(firm => firm.name === change.firm));
+    return whatIfChanges.filter(change => whatIfData.firms.some(firm =>
+        firm.name === change.firm && (!change.poll || firm.pollKeys.has(change.poll))));
 }
 //endregion
 
@@ -302,10 +327,17 @@ function drawWhatIfChart(result, selectedFirm) {
         type: "scatter", label,
         data: polls.map(poll => ({ x: poll.date, y: getValue(getShownPoll(poll)), poll, firm: { name: poll.PollingFirm } }))
             .filter(point => hasValue(point.y)),
-        backgroundColor: color, borderColor: color, borderWidth: 1, pointRadius: radius, pointStyle: style, order: 1
+        backgroundColor: color, borderColor: color, pointStyle: style, order: 1,
+        pointBorderColor: ({ raw }) => raw?.poll === highlighted ? ink.text : color,
+        pointBorderWidth: ({ raw }) => raw?.poll === highlighted ? 2 : 1,
+        pointRadius: ({ raw }) => raw?.poll === highlighted ? radius + 3 : radius
     });
-    const isEdited = poll => applyChange(poll, findChange(poll.PollingFirm)) !== poll;
-    const edited = shownPolls.filter(isEdited);
+    const highlighted = selectedFirm.pollKeys.get(getSelectedPollKey(selectedFirm));
+    const changes = getPollChanges();
+    const edited = shownPolls.filter(poll => applyChange(poll, changes.get(poll)) !== poll);
+    // The tooltip also works close to a poll, but selecting one should be more precise
+    const getClickedPoll = (event, chart) => chart.getElementsAtEventForMode(event.native, "nearest", { intersect: true }, false)
+        .map(({ datasetIndex, index }) => chart.data.datasets[datasetIndex].data[index].poll).find(poll => poll);
     drawChart("whatIfChart", {
         type: "line",
         plugins: [simulatedMarkPlugin],
@@ -322,7 +354,17 @@ function drawWhatIfChart(result, selectedFirm) {
             ]
         },
         options: {
-            ...selectOnClick,
+            onClick: (event, elements, chart) => {
+                const poll = getClickedPoll(event, chart);
+                if (poll) {
+                    const { pollKeys } = whatIfData.firms.find(firm => firm.name === poll.PollingFirm);
+                    selectedPoll = { firm: poll.PollingFirm, key: [...pollKeys].find(([, other]) => other === poll)[0] };
+                    selectFirm(poll.PollingFirm);
+                }
+            },
+            onHover: (event, elements, chart) => {
+                event.native.target.style.cursor = getClickedPoll(event, chart) ? "pointer" : "";
+            },
             parsing: false,
             interaction: { mode: "nearest", intersect: false },
             scales: {
@@ -405,7 +447,7 @@ function updateDetection(result, selectedFirm) {
     const getSummary = () => {
         if (!row || row.real.margin === null || row.changed.margin === null) {
             return "unknown";
-        } else if (!findChange(selectedFirm.name)) {
+        } else if (!getActiveChanges().some(change => change.firm === selectedFirm.name)) {
             return "unchanged";
         } else if (isSignificant(row.changed)) {
             return isSignificant(row.real) ? "stays" : "appears";
@@ -459,10 +501,13 @@ function drawInfluenceChart(selectedFirm) {
 }
 
 function describeChange(change) {
-    const text = change.isMatched ? whatIfText.changes.matched :
+    const text = change.isMatched ? whatIfText.changes.matched : change.points === 0 ? whatIfText.changes.kept :
         fillText(whatIfText.changes.moved, { points: formatPoints(change.points), from: change.from, to: change.to });
     const isActive = getActiveChanges().includes(change);
-    return fillText(whatIfText.changes.item, { firm: change.firm, change: text }) +
+    return fillText(whatIfText.changes.item, {
+        firm: change.poll ? fillText(whatIfText.pollName, { firm: change.firm, date: formatShortDate(Date.parse(change.poll.substring(0, 10))) }) : change.firm,
+        change: text
+    }) +
         (isActive ? "" : ` (${whatIfText.changes.inactive})`);
 }
 
@@ -491,12 +536,24 @@ function updateWhatIfControls(selectedFirm) {
         fillText(whatIfText.showLead, { first: leadingParties[0], second: leadingParties[1] }) :
         fillText(whatIfText.showParty, { party: value }), getShownResult());
 
-    const change = findChange(selectedFirm.name);
+    const pollKey = getSelectedPollKey(selectedFirm);
+    const getPollResult = poll => {
+        const support = leadingParties.map(party => poll[party]);
+        return support.every(hasValue) ? describeLead(support[0] - support[1]) : "—";
+    };
+    updateSelector("pollSelector", ["", ...[...selectedFirm.pollKeys.keys()].reverse()], key => key === "" ? whatIfText.allPolls :
+        fillText(whatIfText.pollOption, {
+            date: formatShortDate(selectedFirm.pollKeys.get(key).date), result: getPollResult(selectedFirm.pollKeys.get(key))
+        }), pollKey ?? "");
+
+    const change = findChange(selectedFirm.name, pollKey) ?? findChange(selectedFirm.name);
     if (change && !change.isMatched) {
         whatIfDirection = { from: change.from, to: change.to };
     }
     // Not every firm publishes results for every party
-    const available = selectedFirm.parties.length < 2 ? parties : selectedFirm.parties;
+    const actualPoll = selectedFirm.pollKeys.get(pollKey);
+    const published = actualPoll ? parties.filter(party => hasValue(actualPoll[party])) : selectedFirm.parties;
+    const available = published.length < 2 ? parties : published;
     const pick = (party, ignored) => available.includes(party) && party !== ignored ? party :
         [...leadingParties, ...available].find(other => available.includes(other) && other !== ignored);
     const to = pick(whatIfDirection.to ?? leadingParties[0], null);
@@ -515,6 +572,15 @@ function updateWhatIfControls(selectedFirm) {
     setSlider("points", points, formatPoints(points));
     setSlider("bandwagon", whatIfBandwagon, fillText(whatIfText.perMonth, { count: formatNumber(whatIfBandwagon) }));
 
+    const changedPoll = actualPoll && movePoints(actualPoll, from, to, points);
+    const format = value => formatNumber(value ?? 0);
+    document.getElementById("pointsHelp").textContent = !actualPoll ? whatIfText.pointsHelp :
+        fillText(points === 0 ? whatIfText.pollResult : whatIfText.pollPreview, {
+        from, to, fromReal: format(actualPoll[from]), fromChanged: format(changedPoll[from]),
+        toReal: format(actualPoll[to]), toChanged: format(changedPoll[to])
+    });
+
+    document.getElementById("matchSection").classList.toggle("d-none", pollKey !== null); // Needs multiple polls
     const matchButton = document.getElementById("matchOthers");
     matchButton.disabled = !selectedFirm.canMatch;
     matchButton.setAttribute("aria-pressed", String(change?.isMatched ?? false));
@@ -568,16 +634,15 @@ function drawPage() {
     drawInfluenceChart(getSelectedFirm()); // Always uses the same change, so the controls don't affect it
 }
 
-// Replaces the change of the selected firm
-function changeSelectedFirm(change) {
-    const firm = getSelectedFirm().name;
-    const index = whatIfChanges.findIndex(other => other.firm === firm);
-    const isRemoved = change === null || change.points === 0;
-    if (index === -1) {
-        whatIfChanges.push(...(isRemoved ? [] : [{ firm, ...change }]));
-    } else { // Stays at the same place in the list
-        whatIfChanges.splice(index, 1, ...(isRemoved ? [] : [{ firm, ...change }]));
-    }
+// Replaces the change of the selected firm or poll
+function changeSelection(change) {
+    const firm = getSelectedFirm();
+    const poll = getSelectedPollKey(firm);
+    const index = whatIfChanges.indexOf(findChange(firm.name, poll));
+    // A single poll can stay the same while the rest of the firm changes
+    const isRemoved = change === null || (change.points === 0 && !(poll !== null && findChange(firm.name)));
+    const added = isRemoved ? [] : [{ firm: firm.name, ...(poll === null ? {} : { poll }), ...change }];
+    whatIfChanges.splice(index === -1 ? whatIfChanges.length : index, index === -1 ? 0 : 1, ...added); // Keeps its place in the list
     drawWhatIf();
 }
 //endregion
@@ -588,14 +653,18 @@ if (typeof window !== "undefined") {
         const from = document.getElementById("fromSelector"), to = document.getElementById("toSelector");
         const changeParties = (newFrom, newTo) => {
             whatIfDirection = { from: newFrom, to: newTo };
-            changeSelectedFirm(Number(points.value) === 0 ? null : { ...whatIfDirection, points: Number(points.value) });
+            changeSelection(Number(points.value) === 0 ? null : { ...whatIfDirection, points: Number(points.value) });
         };
-        points.addEventListener("input", () => changeSelectedFirm({ ...whatIfDirection, points: Number(points.value) }));
+        points.addEventListener("input", () => changeSelection({ ...whatIfDirection, points: Number(points.value) }));
         // Picking the same party twice switches them around
         from.addEventListener("change", () => changeParties(from.value, from.value === to.value ? whatIfDirection.from : to.value));
         to.addEventListener("change", () => changeParties(from.value === to.value ? whatIfDirection.to : from.value, to.value));
+        document.getElementById("pollSelector").addEventListener("change", event => {
+            selectedPoll = event.target.value === "" ? null : { firm: getSelectedFirm().name, key: event.target.value };
+            drawWhatIf();
+        });
         document.getElementById("matchOthers").addEventListener("click", () =>
-            changeSelectedFirm(findChange(getSelectedFirm().name)?.isMatched ? null : { isMatched: true }));
+            changeSelection(findChange(getSelectedFirm().name)?.isMatched ? null : { isMatched: true }));
         document.getElementById("bandwagon").addEventListener("input", event => {
             whatIfBandwagon = Number(event.target.value);
             drawWhatIf();
@@ -610,6 +679,7 @@ if (typeof window !== "undefined") {
         });
         document.getElementById("resetWhatIf").addEventListener("click", () => {
             whatIfChanges = [];
+            selectedPoll = null;
             whatIfBandwagon = whatIfDefaults.bandwagon;
             whatIfDirection = {};
             shownResult = null;

@@ -456,8 +456,8 @@
     "empty": "There aren’t enough polls in these dates. Try selecting a longer period.",
     "rangeHint": "To change the dates, use the button at the top of the page or drag across the graph.",
     "controls": {
+      "poll": "Which polls",
       "points": "Points to move",
-      "pointsHelp": "Applied to all of its polls. This changes the lead between those parties by twice as much.",
       "from": "Take from",
       "to": "Give to",
       "match": "Match the other pollsters",
@@ -475,7 +475,7 @@
     },
     "sections": {
       "average": "What voters would’ve seen",
-      "averageText": "The average of the polls from the last 14 days, where every pollster counts the same. If voters follow the polls, everyone’s later polls change too.",
+      "averageText": "The average of the polls from the last 14 days, where every pollster counts the same. If voters follow the polls, everyone’s later polls change too. Click on a poll to change only that one.",
       "detection": "Would we have noticed?",
       "detectionText": "House effects are how much higher or lower a pollster shows a party, compared with the others. When one pollster changes, the others look a bit different too, since they’re being compared with it.",
       "influence": "Which pollster moves the average the most?"
@@ -517,6 +517,7 @@
         "item": "{firm}: {change}",
         "moved": "{points} from {from} to {to}",
         "matched": "matches the other pollsters",
+        "kept": "keeps its actual result",
         "inactive": "no polls in these dates",
         "remove": "Remove this change: {change}"
       },
@@ -534,7 +535,13 @@
         "disappears": "{firm} stood out before, but it doesn’t with your changes.",
         "stays": "{firm} already stood out before, and it still does with your changes.",
         "never": "{firm} doesn’t stand out, even with your changes."
-      }
+      },
+      "allPolls": "All of its polls",
+      "pollOption": "{date}: {result}",
+      "pollName": "{firm} ({date})",
+      "pollResult": "In this poll, the {from} is at {fromReal}% and the {to} at {toReal}%.",
+      "pollPreview": "{from} goes from {fromReal}% to {fromChanged}%, and {to} from {toReal}% to {toChanged}%.",
+      "pointsHelp": "Applied to all of its polls. This changes the lead between those parties by twice as much."
     }
   },
   "methodology": {

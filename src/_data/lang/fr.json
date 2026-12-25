@@ -456,8 +456,8 @@
     "empty": "Il n’y a pas assez de sondages à ces dates. Essayez de choisir une période plus longue.",
     "rangeHint": "Pour changer les dates, utilisez le bouton en haut de la page ou glissez sur le graphique.",
     "controls": {
+      "poll": "Quels sondages",
       "points": "Points à déplacer",
-      "pointsHelp": "S’applique à tous ses sondages. L’avance entre ces partis change donc du double.",
       "from": "Enlever à",
       "to": "Donner à",
       "match": "Imiter les autres sondeurs",
@@ -475,7 +475,7 @@
     },
     "sections": {
       "average": "Ce que les électeurs auraient vu",
-      "averageText": "La moyenne des sondages des 14 derniers jours, où chaque sondeur compte autant que les autres. Si les électeurs suivent les sondages, les sondages suivants de tout le monde changent aussi.",
+      "averageText": "La moyenne des sondages des 14 derniers jours, où chaque sondeur compte autant que les autres. Si les électeurs suivent les sondages, les sondages suivants de tout le monde changent aussi. Cliquez sur un sondage pour changer seulement celui-là.",
       "detection": "L’aurions-nous remarqué?",
       "detectionText": "L’effet maison est la différence entre un sondeur et les autres pour un parti. Quand un sondeur change, les autres semblent aussi un peu différents, puisqu’ils sont comparés avec lui.",
       "influence": "Quel sondeur influence le plus la moyenne?"
@@ -517,6 +517,7 @@
         "item": "{firm} : {change}",
         "moved": "{points} du {from} au {to}",
         "matched": "imite les autres sondeurs",
+        "kept": "garde son vrai résultat",
         "inactive": "aucun sondage à ces dates",
         "remove": "Enlever ce changement : {change}"
       },
@@ -534,7 +535,13 @@
         "disappears": "{firm} se démarquait avant, mais plus avec vos changements.",
         "stays": "{firm} se démarquait déjà avant, et c’est encore le cas avec vos changements.",
         "never": "{firm} ne se démarque pas, même avec vos changements."
-      }
+      },
+      "allPolls": "Tous ses sondages",
+      "pollOption": "{date} : {result}",
+      "pollName": "{firm} ({date})",
+      "pollResult": "Dans ce sondage, le {from} est à {fromReal} % et le {to} à {toReal} %.",
+      "pollPreview": "Le {from} passe de {fromReal} % à {fromChanged} %, et le {to} de {toReal} % à {toChanged} %.",
+      "pointsHelp": "S’applique à tous ses sondages. L’avance entre ces partis change donc du double."
     }
   },
   "methodology": {
