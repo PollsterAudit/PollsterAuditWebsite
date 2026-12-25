@@ -343,6 +343,7 @@
   },
   "simulator": {
     "slug": "simulator",
+    "tab": "Made-up election",
     "title": "Simulator",
     "description": "See how skewed polls could change an election through the bandwagon effect, and whether anyone would notice.",
     "heading": "Could skewed polls change an election?",
@@ -441,6 +442,74 @@
         "skewedPollsters": "{value} of 8",
         "bandwagon": "{value} points per month",
         "honestDays": "{value} days"
+      }
+    }
+  },
+  "what_if": {
+    "slug": "simulator/real-polls",
+    "tab": "Real polls",
+    "title": "Simulator with real polls",
+    "description": "Change what a Canadian pollster published, and see how much it would’ve moved the average and the voters who follow it.",
+    "heading": "What if a pollster had published something else?",
+    "intro": "Pick a pollster and change its results. You’ll see how the average would’ve looked, and how many voters could’ve followed it because of the bandwagon effect.",
+    "disclaimer": "The polls are real, but the changes are yours. They don’t mean that a pollster did anything wrong. Nobody knows exactly how strong the bandwagon effect is, so that’s also something you choose. This shows who leads in the polls, and not who would’ve won the election.",
+    "empty": "There aren’t enough polls in these dates. Try selecting a longer period.",
+    "rangeHint": "To change the dates, use the button at the top of the page or drag across the graph.",
+    "controls": {
+      "points": "Points to move",
+      "pointsHelp": "Applied to all of its polls. This changes the lead between those parties by twice as much.",
+      "from": "Take from",
+      "to": "Give to",
+      "match": "Match the other pollsters",
+      "bandwagon": "Bandwagon effect",
+      "bandwagonHelp": "Points that move to the leading party each month, for every 10 points it leads by in the polls. Voters only follow the polls during the last 120 days of the dates you selected.",
+      "changes": "Your changes",
+      "shown": "What the graph shows"
+    },
+    "results": {
+      "real": "Last average, actual polls",
+      "changed": "Last average, with your changes",
+      "moved": "Voters who followed the polls",
+      "days": "Days with a different leader"
+    },
+    "sections": {
+      "average": "What voters would’ve seen",
+      "averageText": "The average of the polls from the last 14 days, where every pollster counts the same. If voters follow the polls, everyone’s later polls change too."
+    },
+    "text": {
+      "points": "{count} points",
+      "perMonth": "{count} points per month",
+      "leads": "{party} by {points}",
+      "tie": "Tied",
+      "nobody": "Nobody",
+      "movedTo": "{points} to the {party}",
+      "dayCount": "{count} of {total}",
+      "noChanges": "Nothing is changed right now. Move a slider to start.",
+      "sameLead": "Your changes don’t affect the lead between the {first} and the {second}.",
+      "largestChange": "Your changes moved the lead in the average by up to {points}, on {date}.",
+      "range": "Using {count} polls from {start} to {end}.",
+      "multipleElections": "The dates you selected are part of more than one election, so only the last one is used.",
+      "firmOption": "{firm} ({count})",
+      "matchHelp": "Removes the house effect of this pollster, so that it agrees with the others on average.",
+      "matchUnavailable": "{firm} doesn’t have enough polls to compare it with the others.",
+      "showLead": "{first} lead over {second}",
+      "showParty": "{party} support",
+      "leadAxis": "Lead of the {first} over the {second} (points)",
+      "supportAxis": "Support for the {party}",
+      "realAverage": "Actual average",
+      "changedAverage": "Average with your changes",
+      "changedPoll": "Poll changed by you",
+      "firmPoll": "Actual polls from {firm}",
+      "otherPoll": "Other polls",
+      "changedByYou": "changed by you",
+      "realResult": "Actually published",
+      "simulatedMark": "SIMULATED",
+      "changes": {
+        "item": "{firm}: {change}",
+        "moved": "{points} from {from} to {to}",
+        "matched": "matches the other pollsters",
+        "inactive": "no polls in these dates",
+        "remove": "Remove this change: {change}"
       }
     }
   },

@@ -1,0 +1,109 @@
+---
+permalink: /:language/:t.slug/
+subset: what_if
+languages:
+- en
+- fr
+processApi: true
+scripts: # Loaded before main.js
+  - stats
+  - charts
+  - whatIf
+---
+{% include top.html %}
+
+<div class="container-xl">
+    {% include simulatorTabs.html %}
+    <h3>{% t 'heading' %}</h3>
+    <p>{% t 'intro' %}</p>
+    <p class="alert alert-secondary">{% t 'disclaimer' %}</p>
+
+    <div id="loading-spinner">
+        <div class="d-flex justify-content-center" style="min-height: 300px">
+            <div class="spinner-border align-self-center" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    </div>
+    <p id="loading-error" class="text-center d-none" role="alert">{% t 'general.loadingError' %}</p>
+    <p id="whatIfEmpty" class="text-center py-5 d-none">{% t 'empty' %}</p>
+
+    <div id="whatIf" class="d-none">
+        <p><span id="rangeText"></span> {% t 'rangeHint' %}</p>
+        <div class="row">
+            <div class="col-lg-4 mb-4">
+                <div class="mb-3">
+                    <label class="form-label mb-1" for="firmSelector">{% t 'firm.pollingFirm' %}</label>
+                    <select id="firmSelector" class="form-select"></select>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <label class="form-label mb-0" for="points">{% t 'controls.points' %}</label>
+                        <strong id="pointsValue"></strong>
+                    </div>
+                    <input type="range" class="form-range" id="points" min="0" max="10" step="0.5" value="0" aria-describedby="pointsHelp">
+                    <div class="small text-secondary mb-2" id="pointsHelp">{% t 'controls.pointsHelp' %}</div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label small mb-1" for="fromSelector">{% t 'controls.from' %}</label>
+                            <select id="fromSelector" class="form-select form-select-sm"></select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small mb-1" for="toSelector">{% t 'controls.to' %}</label>
+                            <select id="toSelector" class="form-select form-select-sm"></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="matchOthers" aria-describedby="matchHelp">{% t 'controls.match' %}</button>
+                    <div class="small text-secondary mt-1" id="matchHelp"></div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <label class="form-label mb-0" for="bandwagon">{% t 'controls.bandwagon' %}</label>
+                        <strong id="bandwagonValue"></strong>
+                    </div>
+                    <input type="range" class="form-range" id="bandwagon" min="0" max="2" step="0.1" value="1" aria-describedby="bandwagonHelp">
+                    <div class="small text-secondary" id="bandwagonHelp">{% t 'controls.bandwagonHelp' %}</div>
+                </div>
+                <div id="changes" class="border rounded p-2 mb-3 d-none">
+                    <strong>{% t 'controls.changes' %}</strong>
+                    <ul id="changeList" class="list-unstyled small mb-0"></ul>
+                </div>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="resetWhatIf">{% t 'simulator.reset' %}</button>
+            </div>
+            <div class="col-lg-8 mb-4">
+                <div class="row g-2 mb-3 text-center" aria-live="polite">
+                    <div class="col-6 col-md-3"><div class="border rounded p-2 h-100">
+                        <div class="small text-secondary">{% t 'results.real' %}</div>
+                        <div class="fs-5" id="resultReal"></div>
+                    </div></div>
+                    <div class="col-6 col-md-3"><div class="border rounded p-2 h-100">
+                        <div class="small text-secondary">{% t 'results.changed' %}</div>
+                        <div class="fs-5" id="resultChanged"></div>
+                    </div></div>
+                    <div class="col-6 col-md-3"><div class="border rounded p-2 h-100">
+                        <div class="small text-secondary">{% t 'results.moved' %}</div>
+                        <div class="fs-5" id="resultMoved"></div>
+                    </div></div>
+                    <div class="col-6 col-md-3"><div class="border rounded p-2 h-100">
+                        <div class="small text-secondary">{% t 'results.days' %}</div>
+                        <div class="fs-5" id="resultDays"></div>
+                    </div></div>
+                    <strong id="resultSummary"></strong>
+                </div>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <h4 class="mb-0">{% t 'sections.average' %}</h4>
+                    <select id="resultSelector" class="form-select form-select-sm w-auto" aria-label="{% t 'controls.shown' %}"></select>
+                </div>
+                <p>{% t 'sections.averageText' %}</p>
+                <div class="chart-wrapper" style="height: 440px"><canvas id="whatIfChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const whatIfText = {{ site.data.lang[page.language].what_if.text | jsonify }};
+</script>
+{% include footer.html %}

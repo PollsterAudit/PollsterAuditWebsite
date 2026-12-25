@@ -1,0 +1,9 @@
+{% comment %}Both simulators are their own page, so that only the one with actual polls loads the data{% endcomment %}
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+        <a class="nav-link{% if page.subset == 'simulator' %} active" aria-current="page{% endif %}" href="{{ site.url }}/{{ page.language }}/{% t 'simulator.slug' %}/">{% t 'simulator.tab' %}</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link{% if page.subset == 'what_if' %} active" aria-current="page{% endif %}" href="{{ site.url }}/{{ page.language }}/{% t 'what_if.slug' %}/">{% t 'what_if.tab' %}</a>
+    </li>
+</ul>

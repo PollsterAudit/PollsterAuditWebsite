@@ -343,6 +343,7 @@
   },
   "simulator": {
     "slug": "simulateur",
+    "tab": "Élection inventée",
     "title": "Simulateur",
     "description": "Voyez comment des sondages faussés pourraient changer une élection par l’effet d’entraînement, et si quelqu’un le remarquerait.",
     "heading": "Des sondages faussés pourraient-ils changer une élection?",
@@ -441,6 +442,74 @@
         "skewedPollsters": "{value} sur 8",
         "bandwagon": "{value} points par mois",
         "honestDays": "{value} jours"
+      }
+    }
+  },
+  "what_if": {
+    "slug": "simulateur/vrais-sondages",
+    "tab": "Vrais sondages",
+    "title": "Simulateur avec de vrais sondages",
+    "description": "Changez ce qu’un sondeur canadien a publié, et voyez à quel point la moyenne et les électeurs qui la suivent auraient bougé.",
+    "heading": "Et si un sondeur avait publié autre chose?",
+    "intro": "Choisissez un sondeur et changez ses résultats. Vous verrez de quoi la moyenne aurait eu l’air, et combien d’électeurs auraient pu la suivre à cause de l’effet d’entraînement.",
+    "disclaimer": "Les sondages sont réels, mais les changements sont les vôtres. Ils ne veulent pas dire qu’un sondeur a fait quelque chose de mal. Personne ne connaît la force exacte de l’effet d’entraînement, donc c’est aussi quelque chose que vous choisissez. Cette page montre qui est en tête dans les sondages, et non qui aurait gagné l’élection.",
+    "empty": "Il n’y a pas assez de sondages à ces dates. Essayez de choisir une période plus longue.",
+    "rangeHint": "Pour changer les dates, utilisez le bouton en haut de la page ou glissez sur le graphique.",
+    "controls": {
+      "points": "Points à déplacer",
+      "pointsHelp": "S’applique à tous ses sondages. L’avance entre ces partis change donc du double.",
+      "from": "Enlever à",
+      "to": "Donner à",
+      "match": "Imiter les autres sondeurs",
+      "bandwagon": "Effet d’entraînement",
+      "bandwagonHelp": "Points qui passent au parti en tête chaque mois, pour chaque tranche de 10 points d’avance dans les sondages. Les électeurs suivent seulement les sondages pendant les 120 derniers jours des dates choisies.",
+      "changes": "Vos changements",
+      "shown": "Ce que le graphique montre"
+    },
+    "results": {
+      "real": "Dernière moyenne, vrais sondages",
+      "changed": "Dernière moyenne, avec vos changements",
+      "moved": "Électeurs qui ont suivi les sondages",
+      "days": "Jours avec un autre parti en tête"
+    },
+    "sections": {
+      "average": "Ce que les électeurs auraient vu",
+      "averageText": "La moyenne des sondages des 14 derniers jours, où chaque sondeur compte autant que les autres. Si les électeurs suivent les sondages, les sondages suivants de tout le monde changent aussi."
+    },
+    "text": {
+      "points": "{count} points",
+      "perMonth": "{count} points par mois",
+      "leads": "{party} par {points}",
+      "tie": "Égalité",
+      "nobody": "Personne",
+      "movedTo": "{points} vers le {party}",
+      "dayCount": "{count} sur {total}",
+      "noChanges": "Rien n’est changé pour l’instant. Déplacez un curseur pour commencer.",
+      "sameLead": "Vos changements n’ont pas d’effet sur l’avance entre le {first} et le {second}.",
+      "largestChange": "Vos changements ont déplacé l’avance dans la moyenne d’au plus {points}, le {date}.",
+      "range": "{count} sondages utilisés, du {start} au {end}.",
+      "multipleElections": "Les dates choisies couvrent plus d’une élection, donc seule la dernière est utilisée.",
+      "firmOption": "{firm} ({count})",
+      "matchHelp": "Enlève l’effet maison de ce sondeur, pour qu’il soit d’accord avec les autres en moyenne.",
+      "matchUnavailable": "{firm} n’a pas assez de sondages pour être comparé aux autres.",
+      "showLead": "Avance du {first} sur le {second}",
+      "showParty": "Appuis du {party}",
+      "leadAxis": "Avance du {first} sur le {second} (points)",
+      "supportAxis": "Appuis du {party}",
+      "realAverage": "Vraie moyenne",
+      "changedAverage": "Moyenne avec vos changements",
+      "changedPoll": "Sondage changé par vous",
+      "firmPoll": "Vrais sondages de {firm}",
+      "otherPoll": "Autres sondages",
+      "changedByYou": "changé par vous",
+      "realResult": "Réellement publié",
+      "simulatedMark": "SIMULÉ",
+      "changes": {
+        "item": "{firm} : {change}",
+        "moved": "{points} du {from} au {to}",
+        "matched": "imite les autres sondeurs",
+        "inactive": "aucun sondage à ces dates",
+        "remove": "Enlever ce changement : {change}"
       }
     }
   },

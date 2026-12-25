@@ -31,7 +31,7 @@ The local website uses the live API, so you don't need to run it yourself.
 | `src/assets/charts.js`    | Shared between the pages that have their own graphs  |
 | `src/assets/deepDive.js`  | Draws the graphs on the deep dive page               |
 | `src/assets/simulator.js` | The simulator, along with its graphs                 |
-| `src/assets/whatIf.js`    | Simulates changing the actual polls                  |
+| `src/assets/whatIf.js`    | The simulator with actual polls, and its graphs      |
 | `src/assets/lang.js`      | Makes translations available to `main.js`            |
 | `tests`                   | Tests, run them using `node --test tests/*.test.js`  |
 

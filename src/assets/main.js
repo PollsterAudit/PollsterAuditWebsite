@@ -232,7 +232,7 @@ function formatMetric(value, digits) {
 
 // Only some pages compare firms with each other
 function needsComparisons() {
-    return document.getElementById("biasAnalysisContainer") != null || document.getElementById("deepDive") != null;
+    return ["biasAnalysisContainer", "deepDive", "whatIf"].some(id => document.getElementById(id) != null);
 }
 
 /**
