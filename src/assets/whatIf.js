@@ -226,9 +226,13 @@ function loadWhatIfData() {
     if (elections.length === 0) {
         return null;
     }
-    const { polls } = elections[elections.length - 1];
+    const { yearName, polls } = elections[elections.length - 1];
     const start = Math.max(dateRange.min(), polls[0].date);
     const end = Math.min(dateRange.max(), polls[polls.length - 1].date);
+    const key = [yearName, polls.length, start, end, elections.length].join();
+    if (whatIfData?.key === key) { // Only the pollster or theme changed
+        return whatIfData;
+    }
     const shownPolls = polls.filter(poll => poll.date >= start && poll.date <= end);
     const parties = getParties(shownPolls).filter(party => party !== othersKey);
     if (parties.length < 2) {
@@ -248,7 +252,7 @@ function loadWhatIfData() {
     });
     const leadingParties = getLeadingParties(shownPolls, parties);
     return {
-        polls, shownPolls, parties, firms, start, end, leadingParties,
+        key, polls, shownPolls, parties, firms, start, end, leadingParties,
         influence: getInfluence(polls, { start, end, parties: leadingParties }),
         hasOtherElections: elections.length > 1
     };
