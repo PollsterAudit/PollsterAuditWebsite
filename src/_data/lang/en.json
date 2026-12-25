@@ -186,7 +186,7 @@
             "id": "share",
             "q": "Can I share what I’m looking at?",
             "a": [
-              "Yes, just copy the link. It includes the dates and the firm you selected."
+              "Yes, just copy the link. It includes the dates and the firm you selected, along with everything you changed in the simulator."
             ]
           }
         ]
@@ -220,6 +220,13 @@
             "q": "Why does it matter if a poll is wrong?",
             "a": [
               "Polls influence what gets covered in the news, who people think can win, and whether they bother to vote. Some people also prefer to vote for whoever is ahead, which is known as the bandwagon effect. The <a href='%simulator%'>simulator</a> shows how that could affect an election."
+            ]
+          },
+          {
+            "id": "simulator-winner",
+            "q": "Can the simulator tell me who would’ve won with different polls?",
+            "a": [
+              "No. With <a href='%what_if%'>real polls</a>, it shows how the average would’ve changed and how many voters could’ve followed it. The seats depend on where people vote, and nobody knows exactly how strong the bandwagon effect is. The <a href='%methodology%#simulator'>methodology</a> explains how it works."
             ]
           },
           {
@@ -612,6 +619,23 @@
           "Polls only ask a small part of the population, so their results move around even when nobody changes their mind. Since we know how many people were asked, we can calculate how much they should move.",
           "Spread compares that with how much a firm’s results actually move. At 1×, it’s exactly what you’d expect from random samples. Most firms are higher, since sampling isn’t the only source of error, and our estimate of the other firms isn’t perfect either.",
           "A firm that’s well below 1× is more consistent than random samples should allow. This can happen when results are adjusted to look like everyone else’s, which is known as herding. It can also come from how a firm weights its results. It needs at least 8 polls that mention how many people were asked."
+        ]
+      },
+      {
+        "id": "simulator",
+        "title": "Simulator with real polls",
+        "text": [
+          "The simulator can change what a pollster published, and show what that would’ve done to the average. We don’t know what voters actually thought, so we don’t try to guess it. The actual polls stay the way they are, and we only follow the difference that your changes make."
+        ],
+        "steps": [
+          "Voters see the average of the polls from the last 14 days. Larger polls count more, and every firm counts the same no matter how many polls it did.",
+          "When your changes give a party a larger lead in that average, some voters move towards it. You choose how many. At 1 point per month, a lead that’s 10 points larger moves 1 point of support from the party in second to the party in first every month.",
+          "The polls that come after that show the voters who moved, no matter which firm did them. This changes the average again, and it keeps going until the last day."
+        ],
+        "after": [
+          "Voters only follow the polls during the last 120 days of the dates you selected, the same length as the made-up election. The effect feeds itself, so over a year or two a single pollster could end up moving a quarter of all voters.",
+          "Only the two parties with the most support in those dates compete for the lead. Matching the other pollsters removes a firm’s house effects from each of its polls, and Others makes up the difference so that they still have the same total.",
+          "This is a simulation, not a prediction. Researchers don’t agree on how strong the bandwagon effect is, and leading in the polls isn’t the same as winning the most seats."
         ]
       },
       {

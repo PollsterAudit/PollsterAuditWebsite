@@ -13,6 +13,7 @@ languages:
 {% capture methodology %}{{ base }}{{ text.methodology.slug }}/{% endcapture %}
 {% capture deep_dive %}{{ base }}{{ text.deep_dive.slug }}/{% endcapture %}
 {% capture simulator %}{{ base }}{{ text.simulator.slug }}/{% endcapture %}
+{% capture what_if %}{{ base }}{{ text.what_if.slug }}/{% endcapture %}
 {% capture opencollective %}https://opencollective.com/{{ site.opencollective }}{% endcapture %}
 {% capture discord %}https://discord.gg/{{ site.discord_invite }}{% endcapture %}
 <div class="container text-page">
@@ -30,6 +31,7 @@ languages:
                 | replace: "%methodology%", methodology
                 | replace: "%deep_dive%", deep_dive
                 | replace: "%simulator%", simulator
+                | replace: "%what_if%", what_if
                 | replace: "%opencollective%", opencollective
                 | replace: "%discord%", discord
                 | replace: "%email%", site.email }}</p>

@@ -100,7 +100,10 @@ scripts: # Loaded before main.js
                     <h4 class="mb-0">{% t 'sections.average' %}</h4>
                     <select id="resultSelector" class="form-select form-select-sm w-auto" aria-label="{% t 'controls.shown' %}"></select>
                 </div>
-                <p>{% t 'sections.averageText' %}</p>
+                <p>
+                    {% t 'sections.averageText' %}
+                    <a href="{{ site.url }}/{{ page.language }}/{% t 'methodology.slug' %}/#simulator">{% t 'general.howCalculated' %}</a>
+                </p>
                 <div class="chart-wrapper" style="height: 440px"><canvas id="whatIfChart"></canvas></div>
             </div>
         </div>
@@ -120,10 +123,10 @@ scripts: # Loaded before main.js
                     <table class="heatmap">
                         <thead>
                             <tr>
-                                <th scope="col">{% t 'firm.pollingFirm' %}</th>
-                                <th scope="col">{% t 'table.real' %}</th>
-                                <th scope="col">{% t 'table.changed' %}</th>
-                                <th scope="col">{% t 'table.result' %}</th>
+                                <th scope="col" class="text-wrap">{% t 'firm.pollingFirm' %}</th>
+                                <th scope="col" class="text-wrap">{% t 'table.real' %}</th>
+                                <th scope="col" class="text-wrap">{% t 'table.changed' %}</th>
+                                <th scope="col" class="text-wrap">{% t 'table.result' %}</th>
                             </tr>
                         </thead>
                         <tbody id="detectionTable"></tbody>

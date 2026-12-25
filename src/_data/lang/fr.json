@@ -186,7 +186,7 @@
             "id": "share",
             "q": "Puis-je partager ce que je regarde?",
             "a": [
-              "Oui, il suffit de copier le lien. Il contient les dates et la firme que vous avez sélectionnées."
+              "Oui, il suffit de copier le lien. Il contient les dates et la firme que vous avez choisies, ainsi que tout ce que vous avez changé dans le simulateur."
             ]
           }
         ]
@@ -220,6 +220,13 @@
             "q": "Pourquoi est-ce important si un sondage est faux?",
             "a": [
               "Les sondages influencent ce dont parlent les médias, qui semble pouvoir gagner et si les gens prennent la peine de voter. Certaines personnes préfèrent aussi voter pour le parti en tête, ce qu’on appelle l’effet d’entraînement. Le <a href='%simulator%'>simulateur</a> montre comment cela pourrait influencer une élection."
+            ]
+          },
+          {
+            "id": "simulator-winner",
+            "q": "Le simulateur peut-il me dire qui aurait gagné avec d’autres sondages?",
+            "a": [
+              "Non. Avec de <a href='%what_if%'>vrais sondages</a>, il montre comment la moyenne aurait changé et combien d’électeurs auraient pu la suivre. Les sièges dépendent d’où les gens votent, et personne ne connaît la force exacte de l’effet d’entraînement. La <a href='%methodology%#simulator'>méthodologie</a> explique comment il fonctionne."
             ]
           },
           {
@@ -612,6 +619,23 @@
           "Les sondages interrogent seulement une petite partie de la population. Leurs résultats varient donc même quand personne ne change d’avis. Puisque nous savons combien de personnes ont été interrogées, nous pouvons calculer à quel point ils devraient varier.",
           "La dispersion compare ce chiffre à la variation réelle des résultats d’une firme. À 1×, c’est exactement ce qu’on attend d’échantillons aléatoires. La plupart des firmes sont plus hautes, car l’échantillonnage n’est pas la seule source d’erreur, et notre estimation des autres firmes n’est pas parfaite non plus.",
           "Une firme bien en dessous de 1× est plus constante que ce que des échantillons aléatoires devraient permettre. Cela peut arriver quand les résultats sont ajustés pour ressembler à ceux des autres, ce qu’on appelle le « herding ». La façon dont une firme pondère ses résultats peut aussi l’expliquer. Il faut au moins 8 sondages qui mentionnent le nombre de répondants."
+        ]
+      },
+      {
+        "id": "simulator",
+        "title": "Simulateur avec de vrais sondages",
+        "text": [
+          "Le simulateur peut changer ce qu’un sondeur a publié, et montrer ce que cela aurait fait à la moyenne. Nous ne savons pas ce que les électeurs pensaient réellement, donc nous n’essayons pas de le deviner. Les vrais sondages restent tels quels, et nous suivons seulement la différence que vos changements font."
+        ],
+        "steps": [
+          "Les électeurs voient la moyenne des sondages des 14 derniers jours. Les plus grands sondages comptent plus, et chaque firme compte autant que les autres, peu importe le nombre de sondages qu’elle a faits.",
+          "Quand vos changements donnent à un parti une plus grande avance dans cette moyenne, des électeurs se déplacent vers lui. Vous choisissez combien. À 1 point par mois, une avance plus grande de 10 points déplace chaque mois 1 point d’appuis du deuxième parti vers le premier.",
+          "Les sondages suivants montrent les électeurs qui se sont déplacés, peu importe la firme. La moyenne change donc encore, et ainsi de suite jusqu’au dernier jour."
+        ],
+        "after": [
+          "Les électeurs suivent seulement les sondages pendant les 120 derniers jours des dates choisies, soit la même durée que l’élection inventée. L’effet se nourrit lui-même, donc après un an ou deux, un seul sondeur pourrait finir par déplacer le quart des électeurs.",
+          "Seuls les deux partis avec le plus d’appuis pendant ces dates se disputent l’avance. Imiter les autres sondeurs enlève les effets maison d’une firme de chacun de ses sondages, et les Autres absorbent la différence pour que le total reste le même.",
+          "C’est une simulation, et non une prédiction. Les chercheurs ne s’entendent pas sur la force de l’effet d’entraînement, et être en tête dans les sondages n’est pas la même chose que gagner le plus de sièges."
         ]
       },
       {
