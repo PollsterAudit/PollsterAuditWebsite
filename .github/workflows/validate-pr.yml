@@ -22,7 +22,7 @@ jobs:
           bundler-cache: true
           cache-version: 1
       - name: Check JavaScript syntax
-        run: for file in main stats charts deepDive simulator; do node --check "src/assets/$file.js" || exit 1; done
+        run: for file in main stats charts deepDive simulator whatIf; do node --check "src/assets/$file.js" || exit 1; done
       - name: Run the tests
         run: node --test tests/*.test.js
       - name: Build with Jekyll

@@ -231,7 +231,7 @@ function getDrift(polls, party, differences, bandwidth = 60 * DAY) {
 
 if (typeof module !== "undefined") { // Only for the tests
     module.exports = {
-        DAY, statsOptions, getMean, getMedian, getPollWeight, estimateTrend, getDifferences, getHouseEffect,
+        DAY, statsOptions, hasResult, getMean, getMedian, getPollWeight, estimateTrend, getDifferences, getHouseEffect,
         isSignificant, countOutliers, getSpread, getDrift
     };
 }
