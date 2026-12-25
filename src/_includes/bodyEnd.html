@@ -12,8 +12,10 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.2.0/dist/chartjs-plugin-zoom.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-regression-trendline@1.4.0/dist/chartjs-plugin-regression-trendline.min.js"></script>
 {% endif %}
-<script src="{{ site.url }}/{{ page.language }}/assets/lang.js"></script>
+{% comment %}Browsers keep these for hours. Without a version, a page could end up using new & old scripts at the same time{% endcomment %}
+{% assign version = site.time | date: "%s" %}
+<script src="{{ site.url }}/{{ page.language }}/assets/lang.js?v={{ version }}"></script>
 {% for script in page.scripts %}
-<script src="{{ site.url }}/assets/{{ script }}.js"></script>
+<script src="{{ site.url }}/assets/{{ script }}.js?v={{ version }}"></script>
 {% endfor %}
-<script src="{{ site.url }}/assets/main.js"></script>
+<script src="{{ site.url }}/assets/main.js?v={{ version }}"></script>
