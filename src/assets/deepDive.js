@@ -12,18 +12,8 @@ let comparedFirm = null; // Uses the most different firm when it isn't set
 
 //region helpers
 // Charts that have a date axis, so that they follow the date range
-function getDeepDiveTimeCharts() {
+function getPageTimeCharts() {
     return ["driftChart", "timelineChart"].filter(id => id in charts).map(id => charts[id]);
-}
-
-function getTimeScale(ink) {
-    return {
-        type: "time",
-        min: dateRange.min(),
-        max: dateRange.max(),
-        ticks: { color: ink.muted, maxRotation: 0, autoSkipPadding: 16 },
-        grid: { color: ink.grid }
-    };
 }
 
 // The area of the bubble is based on the number of polls
@@ -41,19 +31,6 @@ function describeHouseEffect(firm, party) {
         value > 0 ? deepDiveText.showsHigher : deepDiveText.showsLower;
     return fillText(text, { firm: firm.name, party: getPartyLabel(party), points });
 }
-
-// Selects the firm when clicking on its point. The points need to have a firm
-const selectOnClick = {
-    onClick: (event, elements, chart) => {
-        const firm = elements.length === 0 ? null : chart.data.datasets[elements[0].datasetIndex].data[elements[0].index].firm;
-        if (firm) {
-            selectFirm(firm.name);
-        }
-    },
-    onHover: (event, elements) => {
-        event.native.target.style.cursor = elements.length === 0 ? "" : "pointer";
-    }
-};
 //endregion
 
 //region statistics
@@ -61,12 +38,6 @@ const selectOnClick = {
 function getPollingMethod(poll) {
     const method = (poll["PollingMethod"] ?? "").toLowerCase().replace("(rolling)", "").trim();
     return { "ivr": "ivr", "phone (ivr)": "ivr", "telephone": "phone", "phone": "phone", "online": "online" }[method] ?? null;
-}
-
-// Uses the 2 parties with the most support
-function getLeadingParties(data, parties) {
-    const support = party => getMean(data.map(poll => poll[party]).filter(hasValue));
-    return [...parties].sort((a, b) => support(b) - support(a)).slice(0, 2);
 }
 
 function getLeadDifferences(data, differences, [first, second]) {
@@ -826,26 +797,10 @@ function drawTimelineChart(loadedData, firms, selectedFirm) {
 //endregion
 
 //region page
-function updateSelector(id, values, getLabel, selected) {
-    const selector = document.getElementById(id);
-    selector.replaceChildren(...values.map(value => {
-        const option = createElement("option", { text: getLabel(value) });
-        option.value = value;
-        return option;
-    }));
-    selector.value = selected;
-}
-
-function selectFirm(name) {
-    const selector = document.getElementById("firmSelector");
-    selector.value = name;
-    selector.dispatchEvent(new Event("change")); // Handled in main.js, same as the homepage
-}
-
 let lastSelection = null;
 
 // Gets called every time the date range, data, firm, or theme changes
-function drawDeepDive() {
+function drawPage() {
     const container = document.getElementById("deepDive");
     if (!container) {
         return;
@@ -922,11 +877,11 @@ function drawDeepDive() {
 window.addEventListener("DOMContentLoaded", () => {
     document.getElementById("compareSelector").addEventListener("change", event => {
         comparedFirm = event.target.value;
-        drawDeepDive();
+        drawPage();
     });
     document.getElementById("partySelector").addEventListener("change", event => {
         selectedParty = event.target.value;
-        drawDeepDive();
+        drawPage();
         updateHistory({ party: selectedParty }, updateUrlParameter(window.location.href, "party", selectedParty));
     });
 });

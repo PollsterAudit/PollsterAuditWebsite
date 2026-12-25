@@ -81,6 +81,16 @@ function getDifferenceScale(ink, title) {
     };
 }
 
+function getTimeScale(ink) {
+    return {
+        type: "time",
+        min: dateRange.min(),
+        max: dateRange.max(),
+        ticks: { color: ink.muted, maxRotation: 0, autoSkipPadding: 16 },
+        grid: { color: ink.grid }
+    };
+}
+
 // Shows the name of the selected firm in bold
 function getFirmScale(ink, firms, selectedFirm) {
     return {
@@ -95,6 +105,43 @@ function getFirmScale(ink, firms, selectedFirm) {
         grid: { display: false }
     };
 }
+
+//region selection
+// Uses the 2 parties with the most support
+function getLeadingParties(data, parties) {
+    const support = party => getMean(data.map(poll => poll[party]).filter(hasValue));
+    return [...parties].sort((a, b) => support(b) - support(a)).slice(0, 2);
+}
+
+function updateSelector(id, values, getLabel, selected) {
+    const selector = document.getElementById(id);
+    selector.replaceChildren(...values.map(value => {
+        const option = createElement("option", { text: getLabel(value) });
+        option.value = value;
+        return option;
+    }));
+    selector.value = selected;
+}
+
+function selectFirm(name) {
+    const selector = document.getElementById("firmSelector");
+    selector.value = name;
+    selector.dispatchEvent(new Event("change")); // Handled in main.js, same as the homepage
+}
+
+// Selects the firm when clicking on its point. The points need to have a firm
+const selectOnClick = {
+    onClick: (event, elements, chart) => {
+        const firm = elements.length === 0 ? null : chart.data.datasets[elements[0].datasetIndex].data[elements[0].index].firm;
+        if (firm) {
+            selectFirm(firm.name);
+        }
+    },
+    onHover: (event, elements) => {
+        event.native.target.style.cursor = elements.length === 0 ? "" : "pointer";
+    }
+};
+//endregion
 
 //region annotations
 function getOverlap(a, b) {

@@ -83,7 +83,8 @@ function getShownAverage(polls, party, date, options = whatIfOptions) {
  * @param settings.end Last day
  * @param settings.parties The 2 parties competing for the lead
  * @param settings.bandwagon Points that move towards the leading party each month, for every 10 points of lead
- * @param changePoll Gets a poll from within those days, and returns the changed one. Must not modify it
+ * @param changePoll Gets a poll from within those days & the actual one, and returns the changed poll. Must not
+ *                   modify them
  * @returns {{polls: Map, days: {date: number, real: number|null, changed: number|null, moved: number}[]}}
  *          `polls` is Actual poll -> Changed poll, `real` & `changed` are the lead of the first party in the average,
  *          and `moved` is how many points went from the second party to the first one
@@ -104,7 +105,7 @@ function simulateChanges(polls, settings, changePoll, options = whatIfOptions) {
     for (let date = start; date <= settings.end; date += DAY) {
         for (; next !== -1 && polls[next]?.date <= date; next++) {
             // The people who answered would've already seen the earlier polls
-            changedPolls[next] = changePoll(movePoints(polls[next], second, first, moved));
+            changedPolls[next] = changePoll(movePoints(polls[next], second, first, moved), polls[next]);
         }
         // Polls from after this day haven't been changed yet, although they aren't part of the average either
         const real = getLead(polls, date), changed = getLead(changedPolls, date);

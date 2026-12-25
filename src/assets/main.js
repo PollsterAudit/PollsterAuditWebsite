@@ -817,8 +817,8 @@ function drawBiasAnalysis() {
 
 function drawComparisons() {
     drawBiasAnalysis();
-    if (typeof drawDeepDive === "function") { // Only loaded on the deep dive page
-        drawDeepDive();
+    if (typeof drawPage === "function") { // Pages with their own script, like the deep dive
+        drawPage();
     }
 }
 
@@ -854,8 +854,8 @@ function syncChartZoom(ignoredChart = null) {
     if (generalChart != null) {
         charts.push(generalChart);
     }
-    if (typeof getDeepDiveTimeCharts === "function") {
-        charts.push(...getDeepDiveTimeCharts());
+    if (typeof getPageTimeCharts === "function") {
+        charts.push(...getPageTimeCharts());
     }
     charts.filter(chart => chart !== ignoredChart).forEach(applyZoomScale);
 }
@@ -1267,8 +1267,8 @@ window.addEventListener('DOMContentLoaded', () => {
                 chart.options.scales.y.grid.color = gridColor;
                 chart.update('none');
             });
-            if (typeof drawDeepDive === "function" && apiIndex != null) {
-                drawDeepDive();
+            if (typeof drawPage === "function" && apiIndex != null) {
+                drawPage();
             }
         }, 1);
     }, false);
