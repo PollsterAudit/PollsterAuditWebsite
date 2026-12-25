@@ -102,6 +102,7 @@ test('missing results stay missing', () => {
     result.days.forEach(day => assert.ok(Number.isFinite(day.changed) && Number.isFinite(day.moved)));
     const { B } = removeHouseEffects(polls[1], { A: 2, B: 1 });
     assert.strictEqual(B, null);
+    assert.strictEqual(removeHouseEffects(polls[0], {}), polls[0]);
 });
 
 test('days without polls do not have an average', () => {

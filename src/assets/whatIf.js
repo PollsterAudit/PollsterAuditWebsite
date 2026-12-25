@@ -30,19 +30,20 @@ function movePoints(poll, from, to, points) {
  * @param houseEffects { party: points }, without the parties that don't have a house effect
  */
 function removeHouseEffects(poll, houseEffects, othersKey = "Others") {
+    const parties = Object.keys(houseEffects).filter(party => hasResult(poll[party]));
+    if (parties.length === 0) {
+        return poll;
+    }
     const result = { ...poll };
     let removed = 0;
-    for (const party in houseEffects) {
-        if (hasResult(poll[party])) {
-            result[party] = Math.max(poll[party] - houseEffects[party], 0);
-            removed += poll[party] - result[party];
-        }
+    for (const party of parties) {
+        result[party] = Math.max(poll[party] - houseEffects[party], 0);
+        removed += poll[party] - result[party];
     }
     if (hasResult(poll[othersKey]) && poll[othersKey] + removed >= 0) {
         result[othersKey] = poll[othersKey] + removed;
         return result;
     }
-    const parties = Object.keys(houseEffects).filter(party => hasResult(poll[party]));
     const total = parties.reduce((sum, party) => sum + result[party], 0);
     parties.forEach(party => result[party] *= total === 0 ? 1 : (total + removed) / total);
     return result;
@@ -303,7 +304,11 @@ function getSimulation() {
     const { polls, start, end, leadingParties } = whatIfData;
     const changes = getPollChanges();
     return simulateChanges(polls, { start, end, parties: leadingParties, bandwagon: whatIfBandwagon },
-        (poll, actualPoll) => applyChange(poll, changes.get(actualPoll)));
+        (poll, actualPoll) => {
+            const change = changes.get(actualPoll);
+            // A poll that's changed on its own should have the exact numbers that were picked, no matter what voters did
+            return applyChange(change?.poll ? actualPoll : poll, change);
+        });
 }
 
 // Changes that are part of the selected dates

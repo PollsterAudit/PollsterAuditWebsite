@@ -469,7 +469,7 @@
       "to": "Give to",
       "match": "Match the other pollsters",
       "bandwagon": "Bandwagon effect",
-      "bandwagonHelp": "Points that move to the leading party each month, for every 10 points it leads by in the polls. Voters only follow the polls during the last 120 days of the dates you selected.",
+      "bandwagonHelp": "Points that move each month towards the party that gains from your changes, for every 10 points they add to its side of the lead. Voters only follow the polls during the last 120 days of the dates you selected.",
       "changes": "Your changes",
       "shown": "What the graph shows",
       "party": "Party"
@@ -629,8 +629,8 @@
         ],
         "steps": [
           "Voters see the average of the polls from the last 14 days. Larger polls count more, and every firm counts the same no matter how many polls it did.",
-          "When your changes give a party a larger lead in that average, some voters move towards it. You choose how many. At 1 point per month, a lead that’s 10 points larger moves 1 point of support from the party in second to the party in first every month.",
-          "The polls that come after that show the voters who moved, no matter which firm did them. This changes the average again, and it keeps going until the last day."
+          "When your changes make a party look better in that average, either by growing its lead or by shrinking the other party’s, some voters move towards it. You choose how many. At 1 point per month, changing the lead by 10 points moves 1 point of support to that party every month. Actual leads don’t move anyone here, since the actual polls already include whatever they did.",
+          "The polls that come after that show the voters who moved, no matter which firm did them. Only the polls that you change one by one keep exactly the numbers you picked. This changes the average again, and it keeps going until the last day."
         ],
         "after": [
           "Voters only follow the polls during the last 120 days of the dates you selected, the same length as the made-up election. The effect feeds itself, so over a year or two a single pollster could end up moving a quarter of all voters.",

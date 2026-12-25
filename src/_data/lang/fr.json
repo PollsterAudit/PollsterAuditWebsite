@@ -469,7 +469,7 @@
       "to": "Donner à",
       "match": "Imiter les autres sondeurs",
       "bandwagon": "Effet d’entraînement",
-      "bandwagonHelp": "Points qui passent au parti en tête chaque mois, pour chaque tranche de 10 points d’avance dans les sondages. Les électeurs suivent seulement les sondages pendant les 120 derniers jours des dates choisies.",
+      "bandwagonHelp": "Points qui passent chaque mois au parti que vos changements avantagent, pour chaque tranche de 10 points qu’ils ajoutent à l’avance de son côté. Les électeurs suivent seulement les sondages pendant les 120 derniers jours des dates choisies.",
       "changes": "Vos changements",
       "shown": "Ce que le graphique montre",
       "party": "Parti"
@@ -629,8 +629,8 @@
         ],
         "steps": [
           "Les électeurs voient la moyenne des sondages des 14 derniers jours. Les plus grands sondages comptent plus, et chaque firme compte autant que les autres, peu importe le nombre de sondages qu’elle a faits.",
-          "Quand vos changements donnent à un parti une plus grande avance dans cette moyenne, des électeurs se déplacent vers lui. Vous choisissez combien. À 1 point par mois, une avance plus grande de 10 points déplace chaque mois 1 point d’appuis du deuxième parti vers le premier.",
-          "Les sondages suivants montrent les électeurs qui se sont déplacés, peu importe la firme. La moyenne change donc encore, et ainsi de suite jusqu’au dernier jour."
+          "Quand vos changements font mieux paraître un parti dans cette moyenne, en augmentant son avance ou en réduisant celle de l’autre, des électeurs se déplacent vers lui. Vous choisissez combien. À 1 point par mois, changer l’avance de 10 points déplace chaque mois 1 point d’appuis vers ce parti. Les vraies avances ne déplacent personne ici, puisque les vrais sondages contiennent déjà ce qu’elles ont fait.",
+          "Les sondages suivants montrent les électeurs qui se sont déplacés, peu importe la firme. Seuls les sondages que vous changez un à la fois gardent exactement les chiffres que vous avez choisis. La moyenne change donc encore, et ainsi de suite jusqu’au dernier jour."
         ],
         "after": [
           "Les électeurs suivent seulement les sondages pendant les 120 derniers jours des dates choisies, soit la même durée que l’élection inventée. L’effet se nourrit lui-même, donc après un an ou deux, un seul sondeur pourrait finir par déplacer le quart des électeurs.",
