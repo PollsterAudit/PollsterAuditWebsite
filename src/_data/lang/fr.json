@@ -464,7 +464,8 @@
       "bandwagon": "Effet d’entraînement",
       "bandwagonHelp": "Points qui passent au parti en tête chaque mois, pour chaque tranche de 10 points d’avance dans les sondages. Les électeurs suivent seulement les sondages pendant les 120 derniers jours des dates choisies.",
       "changes": "Vos changements",
-      "shown": "Ce que le graphique montre"
+      "shown": "Ce que le graphique montre",
+      "party": "Parti"
     },
     "results": {
       "real": "Dernière moyenne, vrais sondages",
@@ -474,7 +475,15 @@
     },
     "sections": {
       "average": "Ce que les électeurs auraient vu",
-      "averageText": "La moyenne des sondages des 14 derniers jours, où chaque sondeur compte autant que les autres. Si les électeurs suivent les sondages, les sondages suivants de tout le monde changent aussi."
+      "averageText": "La moyenne des sondages des 14 derniers jours, où chaque sondeur compte autant que les autres. Si les électeurs suivent les sondages, les sondages suivants de tout le monde changent aussi.",
+      "detection": "L’aurions-nous remarqué?",
+      "detectionText": "L’effet maison est la différence entre un sondeur et les autres pour un parti. Quand un sondeur change, les autres semblent aussi un peu différents, puisqu’ils sont comparés avec lui.",
+      "influence": "Quel sondeur influence le plus la moyenne?"
+    },
+    "table": {
+      "real": "Vrais sondages",
+      "changed": "Avec vos changements",
+      "result": "Ce que nous verrions"
     },
     "text": {
       "points": "{count} points",
@@ -510,6 +519,21 @@
         "matched": "imite les autres sondeurs",
         "inactive": "aucun sondage à ces dates",
         "remove": "Enlever ce changement : {change}"
+      },
+      "influenceText": "Chaque sondeur reçoit ici le même changement, soit {points} du {from} au {to} dans tous ses sondages. Les barres montrent à quel point l’avance dans la moyenne changerait lors d’une journée typique, avant que des électeurs la suivent. Un sondeur compte plus quand il publie souvent et que peu d’autres le font. Cliquez sur une barre pour choisir ce sondeur.",
+      "influenceAxis": "Changement de l’avance (points)",
+      "pollCount": "{count} sondages",
+      "higher": "▲ Plus haut",
+      "lower": "▼ Plus bas",
+      "nothing": "Rien d’inhabituel",
+      "unknown": "Pas assez de sondages",
+      "detection": {
+        "unchanged": "Changez {firm} pour voir s’il se démarquerait.",
+        "unknown": "{firm} n’a pas assez de sondages pour savoir s’il se démarquerait.",
+        "appears": "{firm} ne se démarquait pas avant, mais il se démarque avec vos changements.",
+        "disappears": "{firm} se démarquait avant, mais plus avec vos changements.",
+        "stays": "{firm} se démarquait déjà avant, et c’est encore le cas avec vos changements.",
+        "never": "{firm} ne se démarque pas, même avec vos changements."
       }
     }
   },

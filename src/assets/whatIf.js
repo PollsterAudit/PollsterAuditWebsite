@@ -146,6 +146,7 @@ let whatIfChanges = [];
 let whatIfBandwagon = whatIfDefaults.bandwagon;
 let whatIfDirection = {}; // Parties that the slider moves points between
 let shownResult = null; // What the graph shows, either "lead" or a party. Follows the changes when it isn't set
+let detectionParty = null; // Party of the house effects, the one that gets the points when it isn't set
 let whatIfData = null;  // Everything that only depends on the dates
 
 // Charts that have a date axis, so that they follow the date range
@@ -203,9 +204,10 @@ function loadWhatIfData() {
         firm.houseEffects = Object.fromEntries(parties.map(party => [party, getHouseEffect(firm.polls, party, differences)]));
         firm.canMatch = parties.some(party => firm.houseEffects[party].value !== null);
     });
+    const leadingParties = getLeadingParties(shownPolls, parties);
     return {
-        polls, shownPolls, parties, firms, start, end,
-        leadingParties: getLeadingParties(shownPolls, parties),
+        polls, shownPolls, parties, firms, start, end, leadingParties,
+        influence: getInfluence(polls, { start, end, parties: leadingParties }),
         hasOtherElections: elections.length > 1
     };
 }
@@ -375,6 +377,87 @@ function updateWhatIfResults({ days }) {
         fillText(whatIfText.largestChange, { points: formatPoints(getChange(largest)), date: formatShortDate(largest.date) }));
 }
 
+// Uses the same statistics as the rest of the website, to see if the changes would've been noticed
+function updateDetection(result, selectedFirm) {
+    const { parties, firms } = whatIfData;
+    const party = parties.includes(detectionParty) ? detectionParty : whatIfDirection.to;
+    updateSelector("partySelector", parties, getPartyLabel, party);
+    const differences = getDifferences([...result.polls.values()], [party]);
+    const rows = firms.map(firm => ({
+        firm,
+        real: firm.houseEffects[party],
+        changed: getHouseEffect(firm.polls.map(poll => result.polls.get(poll)), party, differences)
+    })).filter(({ real }) => real.value !== null);
+
+    document.getElementById("detectionTable").replaceChildren(...rows.map(({ firm, real, changed }) => {
+        const header = createElement("th", { text: firm.name });
+        header.scope = "row";
+        return createElement("tr", { className: firm === selectedFirm ? "table-active" : "" }, [
+            header,
+            createElement("td", { text: formatHouseEffect(real) }),
+            createElement("td", { text: formatHouseEffect(changed) }),
+            createElement("td", { text: changed.margin === null ? whatIfText.unknown : !isSignificant(changed) ? whatIfText.nothing :
+                changed.value > 0 ? whatIfText.higher : whatIfText.lower })
+        ]);
+    }));
+
+    const row = rows.find(({ firm }) => firm === selectedFirm);
+    const getSummary = () => {
+        if (!row || row.real.margin === null || row.changed.margin === null) {
+            return "unknown";
+        } else if (!findChange(selectedFirm.name)) {
+            return "unchanged";
+        } else if (isSignificant(row.changed)) {
+            return isSignificant(row.real) ? "stays" : "appears";
+        }
+        return isSignificant(row.real) ? "disappears" : "never";
+    };
+    document.getElementById("detectionSummary").textContent = fillText(whatIfText.detection[getSummary()], { firm: selectedFirm.name });
+}
+
+function drawInfluenceChart(selectedFirm) {
+    const ink = getInk();
+    const { accent } = getChartColors();
+    const { influence, leadingParties: [first, second] } = whatIfData;
+    document.getElementById("influenceText").textContent = fillText(whatIfText.influenceText, {
+        points: formatPoints(whatIfOptions.influencePoints), from: second, to: first
+    });
+    drawChart("influenceChart", {
+        type: "bar",
+        data: {
+            datasets: [{
+                data: influence.map(({ firm, value, count }) => ({ x: value, y: firm, count, firm: { name: firm } })),
+                backgroundColor: influence.map(({ firm }) => accent + (firm === selectedFirm.name ? "" : "77")),
+                borderRadius: 4,
+                barPercentage: 0.8
+            }]
+        },
+        options: {
+            ...selectOnClick,
+            indexAxis: "y",
+            interaction: { mode: "y", intersect: false }, // Some bars are too small to click on
+            scales: {
+                x: {
+                    min: 0,
+                    title: { display: true, text: whatIfText.influenceAxis, color: ink.muted },
+                    ticks: { color: ink.muted, callback: value => formatNumber(value) },
+                    grid: { color: ink.grid }
+                },
+                y: getFirmScale(ink, influence.map(({ firm }) => firm), selectedFirm.name)
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    displayColors: false,
+                    callbacks: {
+                        label: ({ raw }) => `${formatPoints(raw.x)} (${fillText(whatIfText.pollCount, { count: formatNumber(raw.count, 0) })})`
+                    }
+                }
+            }
+        }
+    }, influence.length * 28 + 60);
+}
+
 function describeChange(change) {
     const text = change.isMatched ? whatIfText.changes.matched :
         fillText(whatIfText.changes.moved, { points: formatPoints(change.points), from: change.from, to: change.to });
@@ -448,6 +531,7 @@ function drawWhatIf() {
     updateChangeList();
     updateWhatIfResults(result);
     drawWhatIfChart(result, selectedFirm);
+    updateDetection(result, selectedFirm);
 }
 
 // Gets called every time the date range, data, firm, or theme changes
@@ -481,6 +565,7 @@ function drawPage() {
         })
     ].join(" ");
     drawWhatIf();
+    drawInfluenceChart(getSelectedFirm()); // Always uses the same change, so the controls don't affect it
 }
 
 // Replaces the change of the selected firm
@@ -519,11 +604,16 @@ if (typeof window !== "undefined") {
             shownResult = event.target.value;
             drawWhatIf();
         });
+        document.getElementById("partySelector").addEventListener("change", event => {
+            detectionParty = event.target.value;
+            drawWhatIf();
+        });
         document.getElementById("resetWhatIf").addEventListener("click", () => {
             whatIfChanges = [];
             whatIfBandwagon = whatIfDefaults.bandwagon;
             whatIfDirection = {};
             shownResult = null;
+            detectionParty = null;
             drawWhatIf();
         });
     });

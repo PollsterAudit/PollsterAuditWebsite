@@ -100,6 +100,38 @@ scripts: # Loaded before main.js
                 <div class="chart-wrapper" style="height: 440px"><canvas id="whatIfChart"></canvas></div>
             </div>
         </div>
+
+        <div class="row">
+            <section class="col-lg-6 mb-5">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <h4 class="mb-0">{% t 'sections.detection' %}</h4>
+                    <select id="partySelector" class="form-select form-select-sm w-auto" aria-label="{% t 'controls.party' %}"></select>
+                </div>
+                <p>
+                    {% t 'sections.detectionText' %}
+                    <a href="{{ site.url }}/{{ page.language }}/{% t 'methodology.slug' %}/#house-effect">{% t 'general.howCalculated' %}</a>
+                </p>
+                <p><strong id="detectionSummary"></strong></p>
+                <div class="table-responsive">
+                    <table class="heatmap">
+                        <thead>
+                            <tr>
+                                <th scope="col">{% t 'firm.pollingFirm' %}</th>
+                                <th scope="col">{% t 'table.real' %}</th>
+                                <th scope="col">{% t 'table.changed' %}</th>
+                                <th scope="col">{% t 'table.result' %}</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detectionTable"></tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="col-lg-6 mb-5">
+                <h4>{% t 'sections.influence' %}</h4>
+                <p id="influenceText"></p>
+                <div class="chart-wrapper"><canvas id="influenceChart"></canvas></div>
+            </section>
+        </div>
     </div>
 </div>
 

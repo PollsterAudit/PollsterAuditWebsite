@@ -464,7 +464,8 @@
       "bandwagon": "Bandwagon effect",
       "bandwagonHelp": "Points that move to the leading party each month, for every 10 points it leads by in the polls. Voters only follow the polls during the last 120 days of the dates you selected.",
       "changes": "Your changes",
-      "shown": "What the graph shows"
+      "shown": "What the graph shows",
+      "party": "Party"
     },
     "results": {
       "real": "Last average, actual polls",
@@ -474,7 +475,15 @@
     },
     "sections": {
       "average": "What voters would’ve seen",
-      "averageText": "The average of the polls from the last 14 days, where every pollster counts the same. If voters follow the polls, everyone’s later polls change too."
+      "averageText": "The average of the polls from the last 14 days, where every pollster counts the same. If voters follow the polls, everyone’s later polls change too.",
+      "detection": "Would we have noticed?",
+      "detectionText": "House effects are how much higher or lower a pollster shows a party, compared with the others. When one pollster changes, the others look a bit different too, since they’re being compared with it.",
+      "influence": "Which pollster moves the average the most?"
+    },
+    "table": {
+      "real": "Actual polls",
+      "changed": "With your changes",
+      "result": "What we’d see"
     },
     "text": {
       "points": "{count} points",
@@ -510,6 +519,21 @@
         "matched": "matches the other pollsters",
         "inactive": "no polls in these dates",
         "remove": "Remove this change: {change}"
+      },
+      "influenceText": "This gives every pollster the same change, moving {points} from the {from} to the {to} in all of its polls. The bars show how much the lead in the average would change on a typical day, before any voters follow it. Pollsters matter more when they publish often while few others do. Click on a bar to select that pollster.",
+      "influenceAxis": "Change in the lead (points)",
+      "pollCount": "{count} polls",
+      "higher": "▲ Higher",
+      "lower": "▼ Lower",
+      "nothing": "Nothing unusual",
+      "unknown": "Not enough polls",
+      "detection": {
+        "unchanged": "Change {firm} to see if it would stand out.",
+        "unknown": "{firm} doesn’t have enough polls to tell if it would stand out.",
+        "appears": "{firm} didn’t stand out before, but it does with your changes.",
+        "disappears": "{firm} stood out before, but it doesn’t with your changes.",
+        "stays": "{firm} already stood out before, and it still does with your changes.",
+        "never": "{firm} doesn’t stand out, even with your changes."
       }
     }
   },
